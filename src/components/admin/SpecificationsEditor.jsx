@@ -1,24 +1,36 @@
 import React from 'react';
 import { FiPlus, FiTrash2 } from 'react-icons/fi';
 
+const QUICK_SPEC_KEYS = [
+  'Form',
+  'Shelf Life',
+  'Prescription Status',
+  'Side Effects',
+  'Warnings',
+  'Grade Standard',
+  'Usage/Application'
+];
+
+const KEY_SUGGESTIONS = [
+  'Form', 'Shelf Life', 'Side Effects', 'Warnings', 'Precautions',
+  'Dosing Course', 'Administration', 'USP', 'Highlights',
+  'Usage Guidelines', 'Prescription Status', 'Product Highlights',
+  'Application Type', 'Mode of Action', 'Regulatory Class',
+  'Usage/Application', 'Grade Standard', 'Variant', 'Pack Size'
+];
+
 /**
  * Dynamic key-value pair editor for product specifications.
- * Allows admin to add/remove specification rows (e.g., Form, Shelf Life, Side Effects).
- * @param {Object} props
- * @param {Object} props.specifications - Current specifications object { key: value }
- * @param {Function} props.onChange - Callback with updated specs object
+ * Includes quick-add chips for common pharmaceutical specifications.
  */
 export default function SpecificationsEditor({ specifications = {}, onChange }) {
   const entries = Object.entries(specifications);
 
-  const handleKeyChange = (oldKey, newKey) => {
+  const handleKeyChange = (index, newKey) => {
     const updated = {};
-    Object.entries(specifications).forEach(([k, v]) => {
-      if (k === oldKey) {
-        updated[newKey] = v;
-      } else {
-        updated[k] = v;
-      }
+    entries.forEach(([k, v], i) => {
+      const targetKey = i === index ? newKey : k;
+      updated[targetKey] = v;
     });
     onChange(updated);
   };
@@ -27,8 +39,12 @@ export default function SpecificationsEditor({ specifications = {}, onChange }) 
     onChange({ ...specifications, [key]: newValue });
   };
 
+  const handleQuickAdd = (keyName) => {
+    if (specifications[keyName] !== undefined) return;
+    onChange({ ...specifications, [keyName]: '' });
+  };
+
   const handleAdd = () => {
-    // Find a unique default key name
     let idx = entries.length + 1;
     let newKey = `Specification ${idx}`;
     while (specifications[newKey] !== undefined) {
@@ -38,24 +54,21 @@ export default function SpecificationsEditor({ specifications = {}, onChange }) 
     onChange({ ...specifications, [newKey]: '' });
   };
 
-  const handleRemove = (key) => {
-    const updated = { ...specifications };
-    delete updated[key];
+  const handleRemove = (index) => {
+    const updated = {};
+    entries.forEach(([k, v], i) => {
+      if (i !== index) updated[k] = v;
+    });
     onChange(updated);
   };
 
-  // Common specification key suggestions
-  const keySuggestions = [
-    'Form', 'Shelf Life', 'Side Effects', 'Warnings', 'Precautions',
-    'Dosing Course', 'Administration', 'USP', 'Highlights',
-    'Usage Guidelines', 'Prescription Status', 'Product Highlights',
-    'Application Type', 'Mode of Action', 'Regulatory Class',
-    'Usage/Application', 'Grade Standard', 'Variant', 'Pack Size'
-  ];
+  const availableQuickKeys = QUICK_SPEC_KEYS.filter(
+    (k) => specifications[k] === undefined
+  );
 
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between mb-1">
+    <div className="space-y-2.5">
+      <div className="flex items-center justify-between">
         <label className="text-xs font-bold text-brand-gray-700 uppercase tracking-wider">
           Specifications (Key-Value Pairs)
         </label>
@@ -69,9 +82,26 @@ export default function SpecificationsEditor({ specifications = {}, onChange }) 
         </button>
       </div>
 
+      {/* Quick-add chips */}
+      {availableQuickKeys.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[10px] text-brand-gray-400 font-semibold">Quick add:</span>
+          {availableQuickKeys.map((k) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => handleQuickAdd(k)}
+              className="px-2 py-0.5 text-[10px] font-semibold text-brand-gray-600 bg-brand-gray-100 hover:bg-brand-green-50 hover:text-brand-green-700 border border-brand-gray-200 hover:border-brand-green-200 rounded-full transition-colors cursor-pointer"
+            >
+              + {k}
+            </button>
+          ))}
+        </div>
+      )}
+
       {entries.length === 0 && (
         <p className="text-[11px] text-brand-gray-400 italic py-2">
-          No specifications added yet. Click "Add Row" to start.
+          No specifications added yet. Click a quick-add chip or &ldquo;Add Row&rdquo; to start.
         </p>
       )}
 
@@ -81,7 +111,7 @@ export default function SpecificationsEditor({ specifications = {}, onChange }) 
             <input
               type="text"
               value={key}
-              onChange={(e) => handleKeyChange(key, e.target.value)}
+              onChange={(e) => handleKeyChange(index, e.target.value)}
               placeholder="Spec name (e.g., Form)"
               list="spec-key-suggestions"
               className="w-full border border-brand-gray-300 rounded px-2.5 py-1.5 text-xs text-brand-gray-900 font-semibold focus:outline-none focus:border-brand-green-500 focus:ring-1 focus:ring-brand-green-500 bg-brand-gray-50"
@@ -98,7 +128,7 @@ export default function SpecificationsEditor({ specifications = {}, onChange }) 
           </div>
           <button
             type="button"
-            onClick={() => handleRemove(key)}
+            onClick={() => handleRemove(index)}
             className="p-1.5 text-brand-gray-400 hover:text-red-600 cursor-pointer shrink-0 mt-0.5"
             title="Remove specification"
           >
@@ -107,9 +137,8 @@ export default function SpecificationsEditor({ specifications = {}, onChange }) 
         </div>
       ))}
 
-      {/* Datalist for key suggestions */}
       <datalist id="spec-key-suggestions">
-        {keySuggestions.map(s => (
+        {KEY_SUGGESTIONS.map((s) => (
           <option key={s} value={s} />
         ))}
       </datalist>

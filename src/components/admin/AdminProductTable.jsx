@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { FiSearch, FiEdit2, FiTrash2, FiToggleLeft, FiToggleRight, FiPlus, FiChevronLeft, FiChevronRight, FiDownload, FiUpload } from 'react-icons/fi';
+import { FiSearch, FiEdit2, FiTrash2, FiToggleLeft, FiToggleRight, FiPlus, FiChevronLeft, FiChevronRight, FiDownload, FiUpload, FiX, FiPackage } from 'react-icons/fi';
 import ConfirmDialog from './ConfirmDialog';
 import BulkProductImportModal, { exportProductsToCsv } from './BulkProductImportModal';
 import { getAdminProductsPaginated, getAllCategories, toggleProductActive, deleteProduct } from '../../services/adminService';
@@ -13,7 +13,7 @@ const PAGE_SIZE = 20;
  * @param {Function} props.onAddProduct - Called to open create form
  * @param {number} props.refreshKey - Increment to trigger data refetch
  */
-export default function AdminProductTable({ onEditProduct, onAddProduct, refreshKey = 0 }) {
+export default function AdminProductTable({ onEditProduct, onAddProduct, onRefresh, refreshKey = 0 }) {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [searchInput, setSearchInput] = useState('');
@@ -28,6 +28,7 @@ export default function AdminProductTable({ onEditProduct, onAddProduct, refresh
   const [isDeleting, setIsDeleting] = useState(false);
   const [actionLoading, setActionLoading] = useState(null);
   const [showImportModal, setShowImportModal] = useState(false);
+  const [localRefreshKey, setLocalRefreshKey] = useState(0);
 
   // Debounce search input
   useEffect(() => {
@@ -61,7 +62,7 @@ export default function AdminProductTable({ onEditProduct, onAddProduct, refresh
       }
     }
     loadData();
-  }, [refreshKey, categoryFilter, search, statusFilter, currentPage]);
+  }, [refreshKey, localRefreshKey, categoryFilter, search, statusFilter, currentPage]);
 
   // Reset page when filters change
   useEffect(() => {
@@ -106,9 +107,8 @@ export default function AdminProductTable({ onEditProduct, onAddProduct, refresh
   const handleImportComplete = () => {
     setShowImportModal(false);
     setCurrentPage(1);
-    // Force a re-fetch by toggling a filter or just let refreshKey handle it
-    setProducts([]);
-    setLoading(true);
+    setLocalRefreshKey(k => k + 1);
+    if (onRefresh) onRefresh();
   };
 
   return (
@@ -118,7 +118,7 @@ export default function AdminProductTable({ onEditProduct, onAddProduct, refresh
       <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
         <div className="flex flex-1 gap-2 w-full sm:w-auto flex-wrap">
           {/* Search */}
-          <div className="flex items-center gap-1.5 border border-brand-gray-300 rounded px-2.5 py-1.5 bg-white flex-1 max-w-xs">
+          <div className="flex items-center gap-1.5 border border-brand-gray-300 rounded px-2.5 py-1.5 bg-white flex-1 max-w-xs focus-within:border-brand-green-500 focus-within:ring-1 focus-within:ring-brand-green-500">
             <FiSearch className="text-brand-gray-400 text-xs shrink-0" />
             <input
               type="text"
@@ -127,6 +127,16 @@ export default function AdminProductTable({ onEditProduct, onAddProduct, refresh
               placeholder="Search by name, brand, salt..."
               className="flex-1 text-xs text-brand-gray-900 focus:outline-none"
             />
+            {searchInput && (
+              <button
+                type="button"
+                onClick={() => { setSearchInput(''); setSearch(''); }}
+                className="text-brand-gray-400 hover:text-brand-gray-600 cursor-pointer"
+                aria-label="Clear search"
+              >
+                <FiX className="text-xs" />
+              </button>
+            )}
           </div>
 
           {/* Category Filter */}
@@ -218,8 +228,23 @@ export default function AdminProductTable({ onEditProduct, onAddProduct, refresh
                 products.map((p) => (
                   <tr key={p.id} className={`hover:bg-brand-gray-50 transition-colors ${!p.isActive ? 'opacity-50' : ''}`}>
                     <td className="py-2.5 px-3">
-                      <div className="font-bold text-brand-gray-900 line-clamp-1">{p.name}</div>
-                      <div className="text-[10px] text-brand-gray-400 font-mono mt-0.5">{p.id}</div>
+                      <div className="flex items-center gap-2.5">
+                        {p.thumbnailUrl ? (
+                          <img
+                            src={p.thumbnailUrl}
+                            alt=""
+                            className="w-8 h-8 rounded border border-brand-gray-200 object-contain bg-brand-gray-50 shrink-0"
+                          />
+                        ) : (
+                          <div className="w-8 h-8 rounded border border-brand-gray-200 bg-brand-gray-50 flex items-center justify-center text-brand-gray-300 shrink-0">
+                            <FiPackage className="text-xs" />
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <div className="font-bold text-brand-gray-900 line-clamp-1">{p.name}</div>
+                          <div className="text-[10px] text-brand-gray-400 font-mono mt-0.5 truncate">{p.id}</div>
+                        </div>
+                      </div>
                     </td>
                     <td className="py-2.5 px-3 text-brand-gray-700 hidden md:table-cell">
                       {p.brand || '—'}

@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { FiUpload, FiX, FiCheck, FiAlertTriangle, FiFile, FiLoader } from 'react-icons/fi';
 import { supabase } from '../../services/supabaseClient';
+import { invalidateCatalogCache, logAuditEvent } from '../../services/adminService';
 
 // ---------------------------------------------------------------------------
 // CSV Export utility (standalone, importable)
@@ -18,7 +19,7 @@ export function exportProductsToCsv(products, categories = []) {
   const headers = [
     'id', 'name', 'category_id', 'category_name', 'brand', 'manufacturer', 'marketer',
     'price', 'currency', 'strength', 'packaging_size', 'packaging_type',
-    'salt_composition', 'country_of_origin', 'minimum_order_quantity',
+    'salt_composition', 'country_of_origin', 'origin_country_code', 'minimum_order_quantity',
     'storage', 'treatment', 'description', 'is_active'
   ];
 
@@ -46,6 +47,7 @@ export function exportProductsToCsv(products, categories = []) {
     p.packagingType,
     p.saltComposition,
     p.countryOfOrigin,
+    p.originCountryCode,
     p.minimumOrderQuantity,
     p.storage,
     p.treatment,
@@ -124,12 +126,15 @@ function parseCsv(text) {
 // ---------------------------------------------------------------------------
 
 const REQUIRED_COLUMNS = ['id', 'name', 'category_id'];
-const ALL_COLUMNS = [
-  'id', 'name', 'category_id', 'brand', 'manufacturer', 'marketer',
-  'price', 'currency', 'strength', 'packaging_size', 'packaging_type',
-  'salt_composition', 'country_of_origin', 'minimum_order_quantity',
-  'storage', 'treatment', 'description', 'is_active'
-];
+
+const ORIGIN_NAME_TO_CODE = {
+  india: 'IN',
+  germany: 'DE',
+  denmark: 'DK',
+  'united states': 'US',
+  'united kingdom': 'GB',
+  'united arab emirates': 'AE'
+};
 
 function validateRow(row, categoryIds) {
   const errors = [];
@@ -169,6 +174,11 @@ function rowToDbFormat(row) {
     ? ['true', '1', 'yes'].includes(row.is_active.toLowerCase())
     : true;
 
+  const originName = row.country_of_origin || null;
+  const originCode = row.origin_country_code
+    ? row.origin_country_code.trim().toUpperCase()
+    : (originName ? ORIGIN_NAME_TO_CODE[originName.trim().toLowerCase()] || null : null);
+
   return {
     id: row.id.trim(),
     name: row.name.trim(),
@@ -182,7 +192,8 @@ function rowToDbFormat(row) {
     packaging_size: row.packaging_size || null,
     packaging_type: row.packaging_type || null,
     salt_composition: row.salt_composition || null,
-    country_of_origin: row.country_of_origin || null,
+    country_of_origin: originName,
+    origin_country_code: originCode,
     minimum_order_quantity: row.minimum_order_quantity || null,
     storage: row.storage || null,
     treatment: row.treatment || null,
@@ -319,6 +330,18 @@ export default function BulkProductImportModal({ isOpen, onClose, onComplete, ca
         if (upsertError) throw upsertError;
         totalInserted += (data || []).length;
       }
+
+      invalidateCatalogCache();
+      logAuditEvent({
+        action: 'bulk_import',
+        entityType: 'product',
+        entityId: 'bulk',
+        changes: {
+          total: dbRows.length,
+          inserted: newRows.length,
+          updated: updateRows.length
+        }
+      });
 
       setResult({
         total: dbRows.length,

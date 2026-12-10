@@ -28,6 +28,8 @@ export { getFxRateMap } from './fxService';
 export {
   invalidateCatalogCache,
   getAdminProducts,
+  getAdminProductById,
+  checkProductSlugAvailable,
   getAllCategories,
   createProduct,
   updateProduct,

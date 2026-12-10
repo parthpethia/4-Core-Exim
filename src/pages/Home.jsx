@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import CategoryGrid from '../components/CategoryGrid';
 import ProductGridCard from '../components/ProductGridCard';
+import Hero from '../components/Hero';
 import PageSEO from '../components/PageSEO';
 import { getCategories, getProducts } from '../services/productService';
 import { useCompany } from '../context/CompanyContext';
@@ -17,6 +18,7 @@ export default function Home() {
   const { company } = useCompany();
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
+  const [loadingHome, setLoadingHome] = useState(true);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -30,12 +32,17 @@ export default function Home() {
 
   useEffect(() => {
     async function loadData() {
-      const marketCountry = detectMarketCountry();
-      const cats = await getCategories({ marketCountry });
-      // Lean payloads + capped page for fast home paint
-      const prods = await getProducts({ marketCountry, limit: 36, lean: true });
-      setCategories(cats);
-      setProducts(prods);
+      try {
+        const marketCountry = detectMarketCountry();
+        const [cats, prods] = await Promise.all([
+          getCategories({ marketCountry }),
+          getProducts({ marketCountry, limit: 36, lean: true })
+        ]);
+        setCategories(cats);
+        setProducts(prods);
+      } finally {
+        setLoadingHome(false);
+      }
     }
     loadData();
   }, []);
@@ -112,17 +119,30 @@ Regards`;
         path="/"
       />
 
+      {/* Hero Banner */}
+      <Hero company={company} />
+
       {/* Category Quick Index Bar */}
-      <section className="bg-white border-b border-brand-gray-200 py-8">
+      <section className="bg-brand-gray-50 border-b border-brand-gray-200 py-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col items-center">
-            <div className="flex items-center gap-2 mb-6">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-brand-green-700 bg-brand-green-50 px-2.5 py-1 rounded border border-brand-green-200">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+            <div>
+              <span className="text-[10px] font-bold uppercase tracking-widest text-brand-green-700 bg-brand-green-50 px-2.5 py-1 rounded border border-brand-green-200 inline-block">
                 Therapeutic Segments Index
               </span>
+              <h2 className="text-xl font-bold text-brand-gray-900 mt-2">
+                Browse Formulations by Category
+              </h2>
             </div>
-            <CategoryGrid categories={categories} />
+            <Link
+              to="/catalog"
+              className="text-xs font-bold text-brand-green-600 hover:text-brand-green-700 inline-flex items-center gap-1"
+            >
+              <span>Full Export Catalog</span>
+              <FiArrowRight />
+            </Link>
           </div>
+          <CategoryGrid categories={categories} loading={loadingHome} />
         </div>
       </section>
 

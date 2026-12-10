@@ -54,7 +54,7 @@ function productFrontendToRow(product) {
   if (product.packagingType !== undefined) row.packaging_type = product.packagingType;
   if (product.saltComposition !== undefined) row.salt_composition = product.saltComposition;
   if (product.countryOfOrigin !== undefined) row.country_of_origin = product.countryOfOrigin;
-  if (product.originCountryCode !== undefined) row.origin_country_code = product.originCountryCode;
+  if (product.originCountryCode !== undefined) row.origin_country_code = product.originCountryCode || null;
   if (product.minimumOrderQuantity !== undefined) row.minimum_order_quantity = product.minimumOrderQuantity;
   if (product.storage !== undefined) row.storage = product.storage;
   if (product.treatment !== undefined) row.treatment = product.treatment;
@@ -308,6 +308,35 @@ export const getAllCategories = async () => {
 // PRODUCTS CRUD (Admin)
 // ===========================================================================
 
+export const getAdminProductById = async (id) => {
+  const { data, error } = await supabase
+    .from('products')
+    .select('*')
+    .eq('id', id)
+    .single();
+
+  if (error) throw error;
+  return productRowToFrontend(data);
+};
+
+/**
+ * Check whether a product slug ID is available (not yet taken).
+ * @param {string} slug
+ * @returns {Promise<boolean>} true if available
+ */
+export const checkProductSlugAvailable = async (slug) => {
+  const clean = (slug || '').trim();
+  if (!clean) return false;
+  const { data, error } = await supabase
+    .from('products')
+    .select('id')
+    .eq('id', clean)
+    .maybeSingle();
+
+  if (error) throw error;
+  return !data;
+};
+
 /**
  * Create a new product.
  * @param {Object} productData - Product data in camelCase (frontend format)
@@ -376,6 +405,7 @@ export const hardDeleteProduct = async (id) => {
     .eq('id', id);
 
   if (error) throw error;
+  invalidateCatalogCache();
   logAuditEvent({ action: 'delete', entityType: 'product', entityId: id, changes: { permanent: true } });
 };
 
@@ -393,6 +423,7 @@ export const toggleProductActive = async (id, isActive) => {
     .single();
 
   if (error) throw error;
+  invalidateCatalogCache();
   logAuditEvent({ action: 'status_change', entityType: 'product', entityId: id, changes: { is_active: isActive } });
   return productRowToFrontend(data);
 };

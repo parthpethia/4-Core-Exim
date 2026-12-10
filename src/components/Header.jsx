@@ -44,10 +44,10 @@ export default function Header() {
 
   const navLinks = [
     { name: 'Home', path: '/' },
-    { name: 'Products & Index', path: '/catalog' },
-    { name: 'Quality & Compliance', path: '/compliance' },
-    { name: 'About Exporters', path: '/about' },
-    { name: 'Trade Office', path: '/contact' },
+    { name: 'Catalog', path: '/catalog' },
+    { name: 'Compliance', path: '/compliance' },
+    { name: 'About', path: '/about' },
+    { name: 'Contact', path: '/contact' },
   ];
 
   const userDisplayName = user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email?.split('@')[0] || 'Account';
@@ -80,16 +80,16 @@ export default function Header() {
 
       {/* Main Navigation Bar */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
+        <div className="flex justify-between items-center h-16 gap-3">
           
           {/* Brand Logo */}
-          <Link to="/" className="flex items-center gap-3 select-none group py-1" onClick={() => setIsOpen(false)}>
+          <Link to="/" className="flex items-center gap-2.5 select-none group py-1 shrink-0" onClick={() => setIsOpen(false)}>
             <img
               src="/logo.png"
               alt="4Core Exim"
-              className="h-10 sm:h-11 w-auto object-contain transition-transform duration-200 group-hover:scale-102"
+              className="h-9 sm:h-10 w-auto object-contain transition-transform duration-200 group-hover:scale-102"
             />
-            <div className="flex flex-col border-l border-brand-gray-200 pl-3 hidden md:flex">
+            <div className="hidden 2xl:flex flex-col border-l border-brand-gray-200 pl-2.5 whitespace-nowrap">
               <span className="text-[10px] uppercase font-bold tracking-widest text-brand-green-700 leading-none">
                 Export Supply Desk
               </span>
@@ -100,13 +100,13 @@ export default function Header() {
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex space-x-1">
+          <nav className="hidden lg:flex items-center gap-1 shrink-0">
             {navLinks.map((link) => (
               <NavLink
                 key={link.path}
                 to={link.path}
                 className={({ isActive }) =>
-                  `px-3 py-2 rounded text-xs font-bold transition-colors cursor-pointer ${
+                  `px-3 py-1.5 rounded-md text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
                     isActive
                       ? 'text-brand-green-700 bg-brand-green-50 shadow-xs'
                       : 'text-brand-gray-700 hover:text-brand-gray-950 hover:bg-brand-gray-100'
@@ -119,13 +119,13 @@ export default function Header() {
           </nav>
 
           {/* Desktop Direct Contact & Auth CTAs */}
-          <div className="hidden sm:flex items-center gap-2">
+          <div className="hidden sm:flex items-center gap-2 shrink-0">
             <a
               href={`tel:${(companyData?.phone || '+91 91460 65002').replace(/\s+/g, '')}`}
-              className="flex items-center gap-1.5 px-3 py-1.5 border border-brand-gray-300 hover:border-brand-green-600 text-brand-gray-800 rounded text-xs font-semibold transition-colors bg-white group"
+              className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 border border-brand-gray-300 hover:border-brand-green-600 text-brand-gray-800 rounded-md text-xs font-semibold whitespace-nowrap transition-colors bg-white group"
               title="Call Trade Desk"
             >
-              <FiPhone className="text-brand-green-600 text-xs transition-transform group-hover:scale-110" />
+              <FiPhone className="text-brand-green-600 text-xs shrink-0 transition-transform group-hover:scale-110" />
               <span>{companyData?.phone || '+91 91460 65002'}</span>
             </a>
             
@@ -133,16 +133,16 @@ export default function Header() {
               href={`https://wa.me/${(companyData?.whatsapp || '+919146065002').replace(/[^0-9]/g, '')}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-brand-green-600 hover:bg-brand-green-700 text-white rounded text-xs font-semibold transition-colors shadow-sm"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-brand-green-600 hover:bg-brand-green-700 text-white rounded-md text-xs font-semibold whitespace-nowrap transition-colors shadow-sm"
               title="WhatsApp Trade Desk"
             >
-              <FaWhatsapp className="text-xs" />
+              <FaWhatsapp className="text-xs shrink-0" />
               <span>WhatsApp</span>
             </a>
 
             <Link
               to="/catalog"
-              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-brand-green-600 hover:bg-brand-green-700 text-white rounded text-xs font-bold transition-colors shadow-sm"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-brand-green-600 hover:bg-brand-green-700 text-white rounded-md text-xs font-bold whitespace-nowrap transition-colors shadow-sm"
             >
               RFQ Catalog
             </Link>
@@ -150,11 +150,11 @@ export default function Header() {
             {isAdmin && (
               <Link
                 to="/admin"
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-brand-gray-900 hover:bg-black text-white rounded text-xs font-bold transition-colors shadow-sm border border-brand-gray-700"
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-brand-gray-900 hover:bg-black text-white rounded-md text-xs font-bold whitespace-nowrap transition-colors shadow-sm border border-brand-gray-700"
                 title="Trade Desk Admin Console"
               >
-                <FiShield className="text-brand-green-500 text-xs" />
-                <span>Admin Console</span>
+                <FiShield className="text-brand-green-500 text-xs shrink-0" />
+                <span>Admin</span>
               </Link>
             )}
 

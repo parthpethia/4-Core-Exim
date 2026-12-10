@@ -43,6 +43,7 @@ export default function AdminDashboard() {
   const [showProductForm, setShowProductForm] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [productRefreshKey, setProductRefreshKey] = useState(0);
+  const [toast, setToast] = useState(null);
 
   // All categories for the product form dropdown
   const [allCategories, setAllCategories] = useState([]);
@@ -61,7 +62,7 @@ export default function AdminDashboard() {
         try {
           const inqList = await getInquiries();
           setInquiries(inqList);
-        } catch (e) {
+        } catch {
           // Silently handle — inquiries table may not exist yet
           setInquiries([]);
         }
@@ -70,7 +71,7 @@ export default function AdminDashboard() {
         try {
           const allCats = await getAllCategories();
           setAllCategories(allCats);
-        } catch (e) {
+        } catch {
           setAllCategories(catList);
         }
       } catch (err) {
@@ -111,11 +112,19 @@ export default function AdminDashboard() {
     setShowProductForm(true);
   };
 
-  const handleProductSaved = () => {
+  const handleProductSaved = (savedProduct, isEdit) => {
     setShowProductForm(false);
     setEditingProduct(null);
     setProductRefreshKey(k => k + 1);
+    const label = savedProduct?.name ? `"${savedProduct.name}"` : 'Product';
+    setToast(isEdit ? `${label} updated.` : `${label} added to catalog.`);
   };
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 4000);
+    return () => clearTimeout(timer);
+  }, [toast]);
 
   return (
     <div className="bg-brand-gray-50 min-h-screen py-10">
@@ -406,6 +415,7 @@ export default function AdminDashboard() {
           <AdminProductTable
             onEditProduct={handleEditProduct}
             onAddProduct={handleAddProduct}
+            onRefresh={() => setProductRefreshKey(k => k + 1)}
             refreshKey={productRefreshKey}
           />
         )}
@@ -435,6 +445,14 @@ export default function AdminDashboard() {
         product={editingProduct}
         categories={allCategories}
       />
+
+      {/* Toast Notification */}
+      {toast && (
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-2.5 bg-brand-gray-900 text-white text-xs font-bold rounded-lg shadow-lg border border-brand-gray-700">
+          <FiCheckCircle className="text-brand-green-400 text-sm shrink-0" />
+          <span>{toast}</span>
+        </div>
+      )}
     </div>
   );
 }
