@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import OptimizedImage from './OptimizedImage';
 
 /**
@@ -7,12 +7,7 @@ import OptimizedImage from './OptimizedImage';
  * Shows populated segments by default with an optional toggle for empty ones.
  */
 export default function CategoryGrid({ categories = [], loading = false }) {
-  const navigate = useNavigate();
   const [showAll, setShowAll] = useState(false);
-
-  const handleCategoryClick = (catId) => {
-    navigate('/catalog', { state: { selectedCategory: catId } });
-  };
 
   if (loading && categories.length === 0) {
     return (
@@ -41,10 +36,9 @@ export default function CategoryGrid({ categories = [], loading = false }) {
         {visibleCategories.map((cat) => {
           const count = cat.productCount || 0;
           return (
-            <button
-              type="button"
+            <Link
               key={cat.id}
-              onClick={() => handleCategoryClick(cat.id)}
+              to={`/catalog/${cat.id}`}
               className={`flex flex-col items-center text-center cursor-pointer p-3.5 bg-white hover:bg-brand-green-50/40 rounded-xl transition-all duration-150 group select-none border border-brand-gray-200 hover:border-brand-green-400 hover:shadow-sm ${
                 count === 0 ? 'opacity-65' : ''
               }`}
@@ -66,7 +60,7 @@ export default function CategoryGrid({ categories = [], loading = false }) {
               <span className="mt-1.5 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-brand-gray-100 text-brand-gray-600 group-hover:bg-brand-green-100 group-hover:text-brand-green-800 transition-colors">
                 {count} {count === 1 ? 'item' : 'items'}
               </span>
-            </button>
+            </Link>
           );
         })}
       </div>

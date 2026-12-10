@@ -110,6 +110,38 @@ Regards`;
     }
   ];
 
+  const exportFaqs = [
+    {
+      q: 'Who can buy wholesale medicines from 4Core Exim?',
+      a: 'We supply licensed pharmaceutical importers, national distributors, hospital procurement departments, NGOs, and government tender buyers across Africa, MENA, Southeast Asia, Latin America, and Europe.'
+    },
+    {
+      q: 'What quality certifications and export documents are provided?',
+      a: 'All formulations are sourced from WHO-GMP, EU-GMP, or US-FDA compliant Indian manufacturers. Every shipment includes Batch Certificate of Analysis (CoA), Packing List, Commercial Invoice, Airway Bill / Bill of Lading, and CoPP / CTD dossiers where required.'
+    },
+    {
+      q: 'What Incoterms and shipping ports do you support?',
+      a: 'We quote FOB Mumbai (Nhava Sheva JNPT Sea Port & Chhatrapati Shivaji Maharaj International Air Cargo BOM) as well as CIF / CIP to your destination port, including 2°C–8°C validated cold-chain air freight for biologics and injectables.'
+    },
+    {
+      q: 'What is the Minimum Order Quantity (MOQ) and lead time?',
+      a: 'MOQs vary by formulation and manufacturer (typically 50–100 boxes for branded generics or full batch runs for custom/contract packs). Ready-stock WHO-GMP batches dispatch within 7–14 working days after proforma confirmation.'
+    }
+  ];
+
+  const homeFaqSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: exportFaqs.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.a
+      }
+    }))
+  };
+
   return (
     <div className="bg-brand-gray-50">
 
@@ -117,6 +149,8 @@ Regards`;
         title="4Core Exim — Pharmaceutical Exporter from India | WHO-GMP Medicines"
         description="Premier B2B pharmaceutical exporter from India. WHO-GMP certified generic, oncology, veterinary, and specialty medicines exported to 40+ countries. FOB Mumbai pricing."
         path="/"
+        keywords="pharmaceutical exporter India, WHO-GMP medicines wholesale, generic medicine supplier India, bulk medicine exporter Mumbai, oncology medicines exporter, veterinary medicines wholesale India, FOB Mumbai pharma export"
+        jsonLd={homeFaqSchema}
       />
 
       {/* Hero Banner */}
@@ -243,8 +277,7 @@ Regards`;
                       <span>{cat.name}</span>
                     </h3>
                     <Link
-                      to="/catalog"
-                      state={{ selectedCategory: cat.id }}
+                      to={`/catalog/${cat.id}`}
                       className="text-[11px] font-bold text-brand-green-600 hover:text-brand-green-700 uppercase tracking-wider flex items-center gap-1"
                     >
                       <span>Explore Category</span>
@@ -266,6 +299,58 @@ Regards`;
                 </div>
               );
             })}
+        </div>
+      </section>
+
+      {/* Regional Export Corridors & B2B Export FAQ */}
+      <section className="py-12 bg-white border-t border-brand-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <div>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-brand-green-600 block">
+              Global Distribution Network
+            </span>
+            <h2 className="text-xl font-bold text-brand-gray-900 mt-0.5">
+              Target Export Corridors from India
+            </h2>
+            <p className="text-xs text-brand-gray-600 mt-1 max-w-3xl">
+              Direct wholesale pharmaceutical export from Mumbai &amp; Nagpur to licensed importers, hospital tenders, and regional distributors:
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4 text-xs">
+              <div className="p-3.5 rounded-lg bg-brand-gray-50 border border-brand-gray-200">
+                <h3 className="font-bold text-brand-gray-900">Africa</h3>
+                <p className="text-[11px] text-brand-gray-600 mt-1">Nigeria, Kenya, Ghana, South Africa, Ethiopia, Tanzania — NAFDAC / PPB / FDA dossier-ready generics &amp; anti-infectives.</p>
+              </div>
+              <div className="p-3.5 rounded-lg bg-brand-gray-50 border border-brand-gray-200">
+                <h3 className="font-bold text-brand-gray-900">MENA &amp; GCC</h3>
+                <p className="text-[11px] text-brand-gray-600 mt-1">UAE, Saudi Arabia, Egypt, Oman — Zone IVb stability formulations, oncology &amp; specialty hospital supply.</p>
+              </div>
+              <div className="p-3.5 rounded-lg bg-brand-gray-50 border border-brand-gray-200">
+                <h3 className="font-bold text-brand-gray-900">Asia-Pacific</h3>
+                <p className="text-[11px] text-brand-gray-600 mt-1">Philippines, Vietnam, Myanmar, Sri Lanka, Nepal, Bangladesh — fast air-cargo &amp; sea-freight generic replenishment.</p>
+              </div>
+              <div className="p-3.5 rounded-lg bg-brand-gray-50 border border-brand-gray-200">
+                <h3 className="font-bold text-brand-gray-900">LATAM &amp; Europe</h3>
+                <p className="text-[11px] text-brand-gray-600 mt-1">Brazil, Peru, UK, Germany — API-verified IP/BP/USP tablets, capsules, injectables &amp; veterinary medicines.</p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-brand-green-600 block">
+              Importer &amp; Tender Guidance
+            </span>
+            <h2 className="text-xl font-bold text-brand-gray-900 mt-0.5 mb-4">
+              Wholesale Export Frequently Asked Questions
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {exportFaqs.map((faq, idx) => (
+                <div key={idx} className="p-4 rounded-lg bg-brand-gray-50 border border-brand-gray-200">
+                  <h3 className="text-xs font-bold text-brand-gray-900">{faq.q}</h3>
+                  <p className="text-[11px] text-brand-gray-600 mt-1.5 leading-relaxed">{faq.a}</p>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 

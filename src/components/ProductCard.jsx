@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import InterestedButton from './InterestedButton';
 import CoaModal from './CoaModal';
 import OptimizedImage from './OptimizedImage';
@@ -165,7 +166,9 @@ export default function ProductCard({ product: initialProduct, categoryName, com
               </span>
             )}
           </div>
-          <h3 className="text-base font-bold text-brand-gray-900 mt-1.5">{name}</h3>
+          <Link to={`/product/${product.id}`} className="inline-block hover:text-brand-green-700 transition-colors">
+            <h3 className="text-base font-bold text-brand-gray-900 hover:text-brand-green-700 mt-1.5">{name}</h3>
+          </Link>
         </div>
         
         {/* Quick Batch CoA Trigger */}

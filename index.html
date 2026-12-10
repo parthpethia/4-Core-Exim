@@ -8,6 +8,7 @@
     <meta name="theme-color" content="#038B49" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="author" content="4Core Exim" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
 
     <!-- Default SEO (overridden per-page by react-helmet-async) -->
     <title>4Core Exim — Pharmaceutical Exporter from India | WHO-GMP Medicines</title>
@@ -15,6 +16,7 @@
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content="4Core Exim" />
     <meta property="og:title" content="4Core Exim — Pharmaceutical Exporter from India" />
     <meta property="og:description" content="WHO-GMP certified medicines exported from India to 40+ countries. Tablets, capsules, injections, oncology, antibiotics — wholesale B2B supply." />
@@ -37,7 +39,9 @@
       "name": "4Core Exim",
       "alternateName": ["4 Core Exim"],
       "url": "https://www.4coreexim.com",
-      "logo": "https://www.4coreexim.com/favicon.svg",
+      "logo": "https://www.4coreexim.com/logo.png",
+      "email": "exports@4coreexim.com",
+      "telephone": "+91-91460-65002",
       "description": "Premier B2B pharmaceutical exporter from India specializing in WHO-GMP certified generic medicines, oncology drugs, antibiotics, and veterinary products. Exporting to 40+ countries.",
       "address": {
         "@type": "PostalAddress",
@@ -90,6 +94,24 @@
         {"@type": "Country", "name": "United States"},
         {"@type": "Country", "name": "Germany"}
       ]
+    }
+    </script>
+
+    <!-- Structured Data: WebSite + SearchAction -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "4Core Exim",
+      "url": "https://www.4coreexim.com",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "https://www.4coreexim.com/catalog?q={search_term_string}"
+        },
+        "query-input": "required name=search_term_string"
+      }
     }
     </script>
 

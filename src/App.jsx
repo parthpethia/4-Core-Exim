@@ -8,6 +8,7 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import Home from './pages/Home';
 import Catalog from './pages/Catalog';
+import ProductDetail from './pages/ProductDetail';
 import About from './pages/About';
 import Contact from './pages/Contact';
 import Terms from './pages/Terms';
@@ -63,6 +64,8 @@ export default function App() {
               {/* Public Marketing & Catalog Pages */}
               <Route path="/" element={<Home />} />
               <Route path="/catalog" element={<Catalog />} />
+              <Route path="/catalog/:categoryId" element={<Catalog />} />
+              <Route path="/product/:productId" element={<ProductDetail />} />
               <Route path="/about" element={<About />} />
               <Route path="/compliance" element={<Compliance />} />
               <Route path="/contact" element={<Contact />} />

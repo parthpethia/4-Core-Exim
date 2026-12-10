@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { FiMail } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
 import OptimizedImage from './OptimizedImage';
@@ -61,18 +62,21 @@ Regards`;
 
   return (
     <div className="flex flex-col bg-white border border-brand-gray-200/80 rounded-md hover:border-brand-gray-300 transition-colors overflow-hidden h-full">
-      <div className="h-32 bg-brand-gray-50 flex items-center justify-center p-2.5 border-b border-brand-gray-100 relative shrink-0">
+      <Link
+        to={`/product/${product.id}`}
+        className="h-32 bg-brand-gray-50 flex items-center justify-center p-2.5 border-b border-brand-gray-100 relative shrink-0 group"
+      >
         <OptimizedImage
           src={productImage}
           alt={name}
           width={280}
           sizes="(max-width: 640px) 45vw, 180px"
-          className="max-h-full max-w-full object-contain mix-blend-multiply"
+          className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-200"
         />
         <span className="absolute top-1.5 left-1.5 bg-white/95 border border-brand-gray-200 text-brand-gray-700 text-[9px] px-1.5 py-0.5 rounded font-mono font-bold">
           {pharmacopeia}
         </span>
-      </div>
+      </Link>
 
       <div className="p-3 flex-grow flex flex-col justify-between text-xs">
         <div>
@@ -81,9 +85,11 @@ Regards`;
               {brand}
             </span>
           )}
-          <h3 className="text-xs font-bold text-brand-gray-900 line-clamp-2 mt-0.5 leading-snug" title={name}>
-            {name}
-          </h3>
+          <Link to={`/product/${product.id}`} className="block">
+            <h3 className="text-xs font-bold text-brand-gray-900 hover:text-brand-green-700 transition-colors line-clamp-2 mt-0.5 leading-snug" title={name}>
+              {name}
+            </h3>
+          </Link>
 
           <div className="mt-2 mb-2">
             <div className="flex items-baseline gap-1">

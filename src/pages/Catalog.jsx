@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import CategorySidebar from '../components/CategorySidebar';
 import SearchBar from '../components/SearchBar';
 import ProductCard from '../components/ProductCard';
@@ -18,14 +18,19 @@ import { FiInbox, FiRefreshCw, FiChevronDown } from 'react-icons/fi';
 
 export default function Catalog() {
   const location = useLocation();
+  const { categoryId } = useParams();
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
 
   const [company, setCompany] = useState(null);
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [countries, setCountries] = useState([]);
   const [marketCountry, setMarketCountry] = useState(() => detectMarketCountry());
-  const [selectedCategory, setSelectedCategory] = useState('all');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState(
+    () => categoryId || location.state?.selectedCategory || 'all'
+  );
+  const [searchQuery, setSearchQuery] = useState(() => searchParams.get('q') || '');
   const [pharmacopeiaFilter, setPharmacopeiaFilter] = useState('all');
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -33,10 +38,19 @@ export default function Catalog() {
   const [totalCount, setTotalCount] = useState(0);
 
   useEffect(() => {
-    if (location.state && location.state.selectedCategory) {
+    if (categoryId) {
+      setSelectedCategory(categoryId);
+    } else if (location.state && location.state.selectedCategory) {
       setSelectedCategory(location.state.selectedCategory);
+    } else {
+      setSelectedCategory('all');
     }
-  }, [location.state]);
+  }, [categoryId, location.state]);
+
+  useEffect(() => {
+    const q = searchParams.get('q');
+    if (q !== null) setSearchQuery(q);
+  }, [searchParams]);
 
   useEffect(() => {
     async function loadConfig() {
@@ -142,22 +156,58 @@ export default function Catalog() {
     setSelectedCategory('all');
   };
 
+  const handleSelectCategory = (catId) => {
+    setSelectedCategory(catId);
+    navigate(catId === 'all' ? '/catalog' : `/catalog/${catId}`);
+  };
+
   const resetFilters = () => {
     setSelectedCategory('all');
     setSearchQuery('');
     setPharmacopeiaFilter('all');
+    navigate('/catalog');
   };
 
   const loadMore = () => {
     if (!loadingMore && hasMore) fetchPage({ reset: false });
   };
 
+  const catalogPath = selectedCategory !== 'all' ? `/catalog/${selectedCategory}` : '/catalog';
+  const seoTitle = selectedCategory !== 'all'
+    ? `${activeCategoryName} — Wholesale Pharmaceutical Export from India`
+    : 'Pharmaceutical Export Catalog — Generic & Branded Medicines from India';
+  const seoDesc = selectedCategory !== 'all'
+    ? `Wholesale ${activeCategoryName} exported from India by 4Core Exim. WHO-GMP certified batches, CoA & CTD dossiers, FOB Mumbai / CIF pricing for global importers.`
+    : 'Browse 500+ WHO-GMP certified medicines for export: tablets, capsules, injections, antibiotics, oncology drugs, veterinary products. FOB Mumbai pricing for wholesale buyers.';
+
+  const catalogSchemas = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: seoTitle,
+      description: seoDesc,
+      url: `https://www.4coreexim.com${catalogPath}`
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.4coreexim.com/' },
+        { '@type': 'ListItem', position: 2, name: 'Export Catalog', item: 'https://www.4coreexim.com/catalog' },
+        ...(selectedCategory !== 'all'
+          ? [{ '@type': 'ListItem', position: 3, name: activeCategoryName, item: `https://www.4coreexim.com${catalogPath}` }]
+          : [])
+      ]
+    }
+  ];
+
   return (
     <div className="bg-brand-gray-50 min-h-screen py-10">
       <PageSEO
-        title="Pharmaceutical Export Catalog — Generic & Branded Medicines from India"
-        description="Browse 500+ WHO-GMP certified medicines for export: tablets, capsules, injections, antibiotics, oncology drugs, veterinary products. FOB Mumbai pricing for wholesale buyers."
-        path="/catalog"
+        title={seoTitle}
+        description={seoDesc}
+        path={catalogPath}
+        jsonLd={catalogSchemas}
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -188,7 +238,7 @@ export default function Catalog() {
             <CategorySidebar
               categories={categories}
               selectedCategory={selectedCategory}
-              onSelectCategory={setSelectedCategory}
+              onSelectCategory={handleSelectCategory}
             />
           </div>
 
