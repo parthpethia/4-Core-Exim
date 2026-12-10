@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 import { supabase, isSupabaseConfigured } from '../services/supabaseClient';
 import { FiAlertTriangle, FiArrowRight } from 'react-icons/fi';
+import PageSEO from '../components/PageSEO';
 
 function parseAuthParams() {
   const query = new URLSearchParams(window.location.search);
@@ -145,6 +146,12 @@ export default function AuthCallback() {
   if (errorMessage) {
     return (
       <div className="min-h-[70vh] flex items-center justify-center bg-brand-gray-50 px-4">
+        <PageSEO
+          title="Authentication Callback — 4Core Exim"
+          description="OAuth callback handler."
+          path="/auth/callback"
+          robots="noindex, nofollow"
+        />
         <div className="max-w-md w-full bg-white border border-brand-gray-200 rounded-xl p-8 shadow-sm text-center">
           <div className="w-12 h-12 bg-red-50 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4">
             <FiAlertTriangle className="text-xl" />
@@ -165,6 +172,12 @@ export default function AuthCallback() {
 
   return (
     <div className="min-h-[70vh] flex flex-col items-center justify-center bg-brand-gray-50 px-4">
+      <PageSEO
+        title="Authentication Callback — 4Core Exim"
+        description="OAuth callback handler."
+        path="/auth/callback"
+        robots="noindex, nofollow"
+      />
       <div className="w-12 h-12 border-4 border-brand-green-200 border-t-brand-green-600 rounded-full animate-spin mb-4" />
       <h2 className="text-sm font-bold text-brand-gray-900 uppercase tracking-wide">
         Finalizing OAuth Authentication...

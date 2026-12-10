@@ -5,6 +5,7 @@ import { FaWhatsapp } from 'react-icons/fa';
 import { useCompany } from '../context/CompanyContext';
 import { useAuth } from '../context/useAuth';
 import VisitorLocalClock from './VisitorLocalClock';
+import { trackConversion } from '../utils/analytics';
 
 export default function Header() {
   const { company: companyData } = useCompany();
@@ -122,6 +123,7 @@ export default function Header() {
           <div className="hidden sm:flex items-center gap-2 shrink-0">
             <a
               href={`tel:${(companyData?.phone || '+91 91460 65002').replace(/\s+/g, '')}`}
+              onClick={() => trackConversion('phone_click', { location: 'header' })}
               className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 border border-brand-gray-300 hover:border-brand-green-600 text-brand-gray-800 rounded-md text-xs font-semibold whitespace-nowrap transition-colors bg-white group"
               title="Call Trade Desk"
             >
@@ -133,6 +135,7 @@ export default function Header() {
               href={`https://wa.me/${(companyData?.whatsapp || '+919146065002').replace(/[^0-9]/g, '')}`}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackConversion('whatsapp_click', { location: 'header' })}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-brand-green-600 hover:bg-brand-green-700 text-white rounded-md text-xs font-semibold whitespace-nowrap transition-colors shadow-sm"
               title="WhatsApp Trade Desk"
             >

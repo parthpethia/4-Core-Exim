@@ -4,6 +4,7 @@ import { useAuth } from '../context/useAuth';
 import { FiPackage, FiFileText, FiPhone, FiLogOut, FiExternalLink, FiCheckCircle, FiShield, FiArrowRight } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
 import { useCompany } from '../context/CompanyContext';
+import PageSEO from '../components/PageSEO';
 
 export default function Dashboard() {
   const { user, isAdmin, signOut } = useAuth();
@@ -15,6 +16,12 @@ export default function Dashboard() {
 
   return (
     <div className="bg-brand-gray-50 min-h-screen py-10">
+      <PageSEO
+        title="Client Dashboard — 4Core Exim"
+        description="Authenticated B2B client dashboard."
+        path="/dashboard"
+        robots="noindex, nofollow"
+      />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Welcome Header */}

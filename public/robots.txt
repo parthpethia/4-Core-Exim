@@ -1,13 +1,10 @@
 # 4Core Exim - Pharmaceutical Export Portal
 # https://www.4coreexim.com
+# Note: Private/auth routes (/admin, /dashboard, /login, /auth/) remain crawlable
+# so search engines can observe their HTTP X-Robots-Tag and meta noindex directives.
 
 User-agent: *
 Allow: /
-Disallow: /admin
-Disallow: /dashboard
-Disallow: /login
-Disallow: /auth/
 
 # Sitemap
 Sitemap: https://www.4coreexim.com/sitemap.xml
-

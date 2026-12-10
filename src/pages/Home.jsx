@@ -7,6 +7,7 @@ import PageSEO from '../components/PageSEO';
 import { getCategories, getProducts } from '../services/productService';
 import { useCompany } from '../context/CompanyContext';
 import { detectMarketCountry } from '../utils/marketLocation';
+import { trackConversion } from '../utils/analytics';
 import {
   FiTruck, FiFileText, FiAward,
   FiArrowRight, FiPhone, FiMail, FiMapPin,
@@ -83,6 +84,11 @@ Please provide FOB Mumbai / CIF pricing, MOQ, and batch CoA availability.
 
 Regards`;
 
+    trackConversion('rfq_form_submit', {
+      location: 'home_rfq_form',
+      country: formData.country,
+      incoterm: formData.incoterm
+    });
     const mailtoUrl = `mailto:${company.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     window.location.href = mailtoUrl;
   };
@@ -90,67 +96,53 @@ Regards`;
   const tradeStandards = [
     {
       icon: <FiAward className="text-xl text-brand-green-600" />,
-      title: "WHO-GMP Sourced Batches",
-      description: "Procured strictly from licensed manufacturing sites complying with WHO-GMP, EU-GMP, and US-FDA quality protocols."
+      title: "Licensed Manufacturer Sourcing",
+      description: "As a merchant exporter, we procure commercial batches strictly from licensed Indian manufacturers adhering to applicable GMP quality standards."
     },
     {
       icon: <FiTruck className="text-xl text-brand-green-600" />,
-      title: "Cold-Chain Logistics",
-      description: "Validated thermal packaging and calibrated USB/NFC dataloggers for biologicals, injectables, and vaccines (2°C - 8°C)."
+      title: "Export Packaging & Cold Chain",
+      description: "Temperature-appropriate shipping coordination via air cargo and sea freight for ambient and refrigerated formulations where required."
     },
     {
       icon: <FiFileText className="text-xl text-brand-green-600" />,
-      title: "Regulatory Dossiers & CoPP",
-      description: "Complete technical documentation including Certificate of Analysis (CoA), Stability Sheets (Zone IVb), and CTD dossiers."
+      title: "Export & Manufacturer Documentation",
+      description: "Commercial Invoice, Packing List, Certificate of Origin, and manufacturer batch CoA (plus CoPP/stability data where available from the manufacturer)."
     },
     {
       icon: <FiGlobe className="text-xl text-brand-green-600" />,
-      title: "Global Export Dispatch",
-      description: "Direct routing from Mumbai Air Cargo (BOM) and Nhava Sheva Sea Port (JNPT) with full customs clearance management."
+      title: "International Dispatch Coordination",
+      description: "Export clearance and freight coordination from major Indian air and sea ports under agreed FOB, CIF, or CFR Incoterms 2020."
     }
   ];
 
   const exportFaqs = [
     {
       q: 'Who can buy wholesale medicines from 4Core Exim?',
-      a: 'We supply licensed pharmaceutical importers, national distributors, hospital procurement departments, NGOs, and government tender buyers across Africa, MENA, Southeast Asia, Latin America, and Europe.'
+      a: 'We supply licensed pharmaceutical importers, national distributors, hospital procurement departments, and authorized wholesale buyers across Africa, the Middle East, Asia, and other international markets.'
     },
     {
-      q: 'What quality certifications and export documents are provided?',
-      a: 'All formulations are sourced from WHO-GMP, EU-GMP, or US-FDA compliant Indian manufacturers. Every shipment includes Batch Certificate of Analysis (CoA), Packing List, Commercial Invoice, Airway Bill / Bill of Lading, and CoPP / CTD dossiers where required.'
+      q: 'Is 4Core Exim a manufacturer or a merchant exporter?',
+      a: '4Core Exim is an India-based pharmaceutical merchant exporter. We source authentic commercial batches from licensed Indian manufacturers and provide manufacturer batch documentation (such as Certificate of Analysis, and CoPP or stability data where available from the manufacturer).'
     },
     {
-      q: 'What Incoterms and shipping ports do you support?',
-      a: 'We quote FOB Mumbai (Nhava Sheva JNPT Sea Port & Chhatrapati Shivaji Maharaj International Air Cargo BOM) as well as CIF / CIP to your destination port, including 2°C–8°C validated cold-chain air freight for biologics and injectables.'
+      q: 'What Incoterms and shipping arrangements do you support?',
+      a: 'Quotations are structured under Incoterms 2020 including FOB and CIF/CFR via Indian air cargo and ocean freight terminals, with temperature-controlled packaging arranged when required by the product.'
     },
     {
       q: 'What is the Minimum Order Quantity (MOQ) and lead time?',
-      a: 'MOQs vary by formulation and manufacturer (typically 50–100 boxes for branded generics or full batch runs for custom/contract packs). Ready-stock WHO-GMP batches dispatch within 7–14 working days after proforma confirmation.'
+      a: 'MOQs vary by formulation, pack size, and manufacturer. Share your required molecules and quantities with our trade desk to confirm batch availability, MOQ, and dispatch timelines.'
     }
   ];
-
-  const homeFaqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: exportFaqs.map((item) => ({
-      '@type': 'Question',
-      name: item.q,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: item.a
-      }
-    }))
-  };
 
   return (
     <div className="bg-brand-gray-50">
 
       <PageSEO
-        title="4Core Exim — Pharmaceutical Exporter from India | WHO-GMP Medicines"
-        description="Premier B2B pharmaceutical exporter from India. WHO-GMP certified generic, oncology, veterinary, and specialty medicines exported to 40+ countries. FOB Mumbai pricing."
+        title="Pharmaceutical Exporters in India — Wholesale Medicine Suppliers | 4Core Exim"
+        description="4Core Exim is an Indian pharmaceutical merchant exporter sourcing bulk generic and specialty medicines from licensed Indian manufacturers for global importers."
         path="/"
-        keywords="pharmaceutical exporter India, WHO-GMP medicines wholesale, generic medicine supplier India, bulk medicine exporter Mumbai, oncology medicines exporter, veterinary medicines wholesale India, FOB Mumbai pharma export"
-        jsonLd={homeFaqSchema}
+        keywords="pharmaceutical exporters in India, Indian pharmaceutical suppliers, medicine exporters from India, pharmaceutical trading company India, bulk medicine suppliers India, international pharmaceutical sourcing, wholesale medicines from India"
       />
 
       {/* Hero Banner */}
@@ -318,19 +310,29 @@ Regards`;
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4 text-xs">
               <div className="p-3.5 rounded-lg bg-brand-gray-50 border border-brand-gray-200">
                 <h3 className="font-bold text-brand-gray-900">Africa</h3>
-                <p className="text-[11px] text-brand-gray-600 mt-1">Nigeria, Kenya, Ghana, South Africa, Ethiopia, Tanzania — NAFDAC / PPB / FDA dossier-ready generics &amp; anti-infectives.</p>
+                <p className="text-[11px] text-brand-gray-600 mt-1">Nigeria, Kenya, Ghana, South Africa, Tanzania, Uganda, Ethiopia, Zambia, Zimbabwe, and Rwanda — export-ready formulations with CoA and dossier support for local importer registration.</p>
               </div>
               <div className="p-3.5 rounded-lg bg-brand-gray-50 border border-brand-gray-200">
-                <h3 className="font-bold text-brand-gray-900">MENA &amp; GCC</h3>
-                <p className="text-[11px] text-brand-gray-600 mt-1">UAE, Saudi Arabia, Egypt, Oman — Zone IVb stability formulations, oncology &amp; specialty hospital supply.</p>
+                <h3 className="font-bold text-brand-gray-900">Middle East (GCC &amp; Levant)</h3>
+                <p className="text-[11px] text-brand-gray-600 mt-1">UAE, Saudi Arabia, Oman, Qatar, Kuwait, Bahrain, and Iraq — Zone IVb stability data, batch traceability, and cold-chain air freight for hospital and distributor tenders.</p>
               </div>
               <div className="p-3.5 rounded-lg bg-brand-gray-50 border border-brand-gray-200">
-                <h3 className="font-bold text-brand-gray-900">Asia-Pacific</h3>
-                <p className="text-[11px] text-brand-gray-600 mt-1">Philippines, Vietnam, Myanmar, Sri Lanka, Nepal, Bangladesh — fast air-cargo &amp; sea-freight generic replenishment.</p>
+                <h3 className="font-bold text-brand-gray-900">Asia &amp; ASEAN</h3>
+                <p className="text-[11px] text-brand-gray-600 mt-1">Bangladesh, Nepal, Philippines, Sri Lanka, Malaysia, Myanmar, Cambodia, and Vietnam — bulk generic tablets, capsules, antibiotics, and specialty injectables via air and sea.</p>
               </div>
               <div className="p-3.5 rounded-lg bg-brand-gray-50 border border-brand-gray-200">
-                <h3 className="font-bold text-brand-gray-900">LATAM &amp; Europe</h3>
-                <p className="text-[11px] text-brand-gray-600 mt-1">Brazil, Peru, UK, Germany — API-verified IP/BP/USP tablets, capsules, injectables &amp; veterinary medicines.</p>
+                <h3 className="font-bold text-brand-gray-900">International Sourcing Desk</h3>
+                <p className="text-[11px] text-brand-gray-600 mt-1">
+                  Licensed importers can review our{' '}
+                  <Link to="/guides" className="text-brand-green-700 font-semibold hover:underline">
+                    pharmaceutical import guides
+                  </Link>{' '}
+                  and{' '}
+                  <Link to="/compliance" className="text-brand-green-700 font-semibold hover:underline">
+                    export documentation standards
+                  </Link>{' '}
+                  before requesting an FOB or CIF quotation.
+                </p>
               </div>
             </div>
           </div>

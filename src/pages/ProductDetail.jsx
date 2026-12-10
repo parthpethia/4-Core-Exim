@@ -15,6 +15,7 @@ import OptimizedImage from '../components/OptimizedImage';
 import { getProductById, getCategories, getCompanyInfo } from '../services/productService';
 import { detectMarketCountry } from '../utils/marketLocation';
 import { resolveProductThumbnail } from '../utils/imageUrl';
+import { trackConversion } from '../utils/analytics';
 
 export default function ProductDetail() {
   const { productId } = useParams();
@@ -100,8 +101,10 @@ export default function ProductDetail() {
     `Hello 4Core Exim Trade Desk,\n\nPlease share FOB Mumbai / CIF wholesale pricing, MOQ, and batch CoA for:\n\nProduct: ${product.name}\nSalt Composition: ${product.saltComposition || 'N/A'}\nCategory: ${categoryName}\n\nRegards`
   );
 
-  const seoTitle = `${product.name}${product.strength ? ` (${product.strength})` : ''} — Wholesale Export from India`;
-  const seoDesc = `${product.name}${product.saltComposition ? ` — ${product.saltComposition}` : ''}. WHO-GMP sourced wholesale export from India${product.minimumOrderQuantity ? `. MOQ: ${product.minimumOrderQuantity}` : ''}. FOB Mumbai / CIF.`;
+  const mfgTag = product.manufacturer ? ` (${product.manufacturer})` : '';
+  const packTag = product.packagingSize ? ` — ${product.packagingSize}` : '';
+  const seoTitle = `${product.name}${mfgTag}${packTag} | ${categoryName || 'Export'} — India`;
+  const seoDesc = `${product.name}${product.saltComposition ? ` (${product.saltComposition})` : ''}${product.manufacturer ? ` by ${product.manufacturer}` : ''}. Supplied for wholesale export from India in ${categoryName || 'pharmaceuticals'}${product.packagingSize ? ` (${product.packagingSize})` : ''}${product.minimumOrderQuantity ? `. MOQ: ${product.minimumOrderQuantity}` : ''}.`;
 
   const productSchema = {
     '@context': 'https://schema.org',
@@ -119,17 +122,21 @@ export default function ProductDetail() {
       : undefined,
     category: categoryName,
     countryOfOrigin: product.countryOfOrigin || 'India',
-    offers: {
-      '@type': 'Offer',
-      url: `https://www.4coreexim.com/product/${product.id}`,
-      priceCurrency: shownCurrency,
-      ...(shownPrice != null && Number(shownPrice) > 0 ? { price: Number(shownPrice) } : {}),
-      availability: 'https://schema.org/InStock',
-      seller: {
-        '@type': 'Organization',
-        name: '4Core Exim'
-      }
-    }
+    ...(shownPrice != null && Number(shownPrice) > 0
+      ? {
+          offers: {
+            '@type': 'Offer',
+            url: `https://www.4coreexim.com/product/${product.id}`,
+            priceCurrency: shownCurrency,
+            price: Number(shownPrice),
+            availability: 'https://schema.org/InStock',
+            seller: {
+              '@type': 'Organization',
+              name: '4Core Exim'
+            }
+          }
+        }
+      : {})
   };
 
   const breadcrumbSchema = {
@@ -153,7 +160,7 @@ export default function ProductDetail() {
         path={`/product/${product.id}`}
         ogType="product"
         ogImage={gallery[0] || undefined}
-        keywords={`${product.name}, ${product.saltComposition || ''}, ${categoryName}, pharmaceutical exporter India, WHO-GMP wholesale ${product.brand || ''}`}
+        keywords={`${product.name}, ${product.saltComposition || ''}, ${categoryName}, pharmaceutical exporter India, wholesale medicines India ${product.brand || ''}`}
         jsonLd={[productSchema, breadcrumbSchema]}
       />
 
@@ -261,7 +268,7 @@ export default function ProductDetail() {
                   </div>
                   <div className="p-2.5 bg-brand-gray-50 rounded-lg border border-brand-gray-150">
                     <span className="text-[10px] text-brand-gray-500 uppercase font-bold block">Manufacturer</span>
-                    <span className="font-semibold text-brand-gray-900">{product.manufacturer || 'WHO-GMP Certified'}</span>
+                    <span className="font-semibold text-brand-gray-900">{product.manufacturer || 'Licensed Indian Manufacturer'}</span>
                   </div>
                   <div className="p-2.5 bg-brand-gray-50 rounded-lg border border-brand-gray-150">
                     <span className="text-[10px] text-brand-gray-500 uppercase font-bold block">Origin</span>
@@ -283,10 +290,10 @@ export default function ProductDetail() {
               {/* Export Trust & CTAs */}
               <div className="space-y-3 pt-4 border-t border-brand-gray-200">
                 <div className="flex flex-wrap gap-3 text-[11px] text-brand-gray-600">
-                  <span className="inline-flex items-center gap-1"><FiShield className="text-brand-green-600" /> WHO-GMP Sourced</span>
-                  <span className="inline-flex items-center gap-1"><FiCheckCircle className="text-brand-green-600" /> Batch CoA &amp; CoPP</span>
-                  <span className="inline-flex items-center gap-1"><FiGlobe className="text-brand-green-600" /> FOB Mumbai / CIF Air &amp; Sea</span>
-                  <span className="inline-flex items-center gap-1"><FiPackage className="text-brand-green-600" /> Cold-Chain Ready</span>
+                  <span className="inline-flex items-center gap-1"><FiShield className="text-brand-green-600" /> Licensed Manufacturer Sourced</span>
+                  <span className="inline-flex items-center gap-1"><FiCheckCircle className="text-brand-green-600" /> Manufacturer CoA (where applicable)</span>
+                  <span className="inline-flex items-center gap-1"><FiGlobe className="text-brand-green-600" /> FOB / CIF Export Terms</span>
+                  <span className="inline-flex items-center gap-1"><FiPackage className="text-brand-green-600" /> Export-Grade Packaging</span>
                 </div>
 
                 <div className="flex flex-col sm:flex-row gap-3">
@@ -294,6 +301,7 @@ export default function ProductDetail() {
                     href={`https://wa.me/${whatsappNumber}?text=${waText}`}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => trackConversion('whatsapp_click', { location: 'product_detail', product_id: product.id })}
                     className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors shadow-sm"
                   >
                     <FaWhatsapp className="text-base" />
@@ -301,6 +309,7 @@ export default function ProductDetail() {
                   </a>
                   <a
                     href={`mailto:${company?.email || 'exports@4coreexim.com'}?subject=${mailSubject}&body=${mailBody}`}
+                    onClick={() => trackConversion('email_rfq_click', { location: 'product_detail', product_id: product.id })}
                     className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 border border-brand-green-600 text-brand-green-700 hover:bg-brand-green-50 text-xs font-bold uppercase tracking-wider rounded-lg transition-colors"
                   >
                     <FiMail className="text-sm" />

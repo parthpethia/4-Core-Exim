@@ -53,9 +53,26 @@ export default function About() {
   return (
     <div className="bg-brand-gray-50 min-h-screen py-12">
       <PageSEO
-        title="About 4Core Exim — India's Trusted B2B Pharmaceutical Exporter"
-        description="B2B pharmaceutical exporter from India. Exporting WHO-GMP certified generic and branded medicines from Mumbai & Nagpur to Africa, MENA, LATAM, Southeast Asia."
+        title="About 4Core Exim — Indian Pharmaceutical Merchant Exporter & Sourcing Partner"
+        description="Learn how 4Core Exim operates as an Indian pharmaceutical merchant exporter sourcing WHO-GMP certified medicines from audited manufacturers for global B2B importers."
         path="/about"
+        keywords="pharmaceutical merchant exporters India, Indian pharma sourcing company, pharmaceutical wholesale trading India, pharmaceutical supply chain India, reliable Indian pharmaceutical suppliers"
+        jsonLd={[
+          {
+            '@context': 'https://schema.org',
+            '@type': 'AboutPage',
+            name: 'About 4Core Exim',
+            url: 'https://www.4coreexim.com/about'
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.4coreexim.com/' },
+              { '@type': 'ListItem', position: 2, name: 'About 4Core Exim', item: 'https://www.4coreexim.com/about' }
+            ]
+          }
+        ]}
       />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         

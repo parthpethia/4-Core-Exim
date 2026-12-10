@@ -3,6 +3,7 @@ import { FiMail } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
 import OptimizedImage from './OptimizedImage';
 import { resolveProductThumbnail } from '../utils/imageUrl';
+import { trackConversion } from '../utils/analytics';
 
 /**
  * ProductGridCard — compact home showcase card with WhatsApp-first quote CTAs.
@@ -36,11 +37,13 @@ export default function ProductGridCard({ product, categoryName, companyEmail, c
 
   const handleWhatsApp = (e) => {
     e.preventDefault();
+    trackConversion('whatsapp_click', { location: 'product_grid_card', product_id: product.id, product_name: name });
     window.open(`https://wa.me/${whatsappNumber}?text=${waBody}`, '_blank', 'noopener,noreferrer');
   };
 
   const handleInquiry = (e) => {
     e.preventDefault();
+    trackConversion('email_rfq_click', { location: 'product_grid_card', product_id: product.id, product_name: name });
 
     const subject = `B2B Export Inquiry - ${name}`;
     const body = `Hello 4Core Exim Sales Desk,

@@ -16,8 +16,12 @@ import Privacy from './pages/Privacy';
 import Compliance from './pages/Compliance';
 import Login from './pages/Login';
 import OAuthRedirectBridge from './components/OAuthRedirectBridge';
+import { initAnalytics, trackPageView } from './utils/analytics';
 
 // Lazy-loaded heavy pages (code splitting)
+const ExportGuides = lazy(() => import('./pages/ExportGuides'));
+const ExportGuideDetail = lazy(() => import('./pages/ExportGuideDetail'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const AuthCallback = lazy(() => import('./pages/AuthCallback'));
@@ -27,16 +31,21 @@ const AuthCallback = lazy(() => import('./pages/AuthCallback'));
  * Automatically scroll window to top coordinates when active path changes.
  */
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [pathname]);
+    trackPageView(`${pathname}${search}`);
+  }, [pathname, search]);
 
   return null;
 }
 
 export default function App() {
+  useEffect(() => {
+    initAnalytics();
+  }, []);
+
   return (
     <BrowserRouter>
       {/* Must run before AuthProvider so ?code= on / is moved to /auth/callback
@@ -66,6 +75,8 @@ export default function App() {
               <Route path="/catalog" element={<Catalog />} />
               <Route path="/catalog/:categoryId" element={<Catalog />} />
               <Route path="/product/:productId" element={<ProductDetail />} />
+              <Route path="/guides" element={<ExportGuides />} />
+              <Route path="/guides/:slug" element={<ExportGuideDetail />} />
               <Route path="/about" element={<About />} />
               <Route path="/compliance" element={<Compliance />} />
               <Route path="/contact" element={<Contact />} />
@@ -96,8 +107,8 @@ export default function App() {
                 } 
               />
 
-              {/* Fallback path redirects to Home */}
-              <Route path="*" element={<Home />} />
+              {/* Fallback 404 route (noindex) */}
+              <Route path="*" element={<NotFound />} />
             </Routes>
             </Suspense>
           </main>

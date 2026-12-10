@@ -64,9 +64,9 @@ export default function Footer() {
 
           {/* Column 2: Export Territories */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-3">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-white mb-3">
               International Export Regions
-            </h4>
+            </h2>
             <ul className="space-y-2 text-xs text-brand-gray-400">
               <li className="flex items-center gap-1.5">
                 <span className="text-brand-gray-600">■</span> Latin America & Caribbean (LATAM)
@@ -91,9 +91,9 @@ export default function Footer() {
 
           {/* Column 3: Quick Navigation */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-3">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-white mb-3">
               Quick Navigation
-            </h4>
+            </h2>
             <ul className="space-y-2 text-xs text-brand-gray-400">
               <li>
                 <Link to="/" className="hover:text-white transition-colors block">
@@ -102,12 +102,17 @@ export default function Footer() {
               </li>
               <li>
                 <Link to="/catalog" className="hover:text-white transition-colors block">
-                  Product Index & RFQ
+                  Product Index &amp; RFQ
                 </Link>
               </li>
               <li>
                 <Link to="/compliance" className="hover:text-white transition-colors block">
-                  Quality & Regulatory Compliance
+                  Quality &amp; Regulatory Compliance
+                </Link>
+              </li>
+              <li>
+                <Link to="/guides" className="hover:text-white transition-colors block">
+                  Export Guides &amp; Import Resources
                 </Link>
               </li>
               <li>
@@ -117,7 +122,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link to="/contact" className="hover:text-white transition-colors block">
-                  Trade Desk & Office Coordinates
+                  Trade Desk &amp; Office Coordinates
                 </Link>
               </li>
             </ul>
@@ -125,9 +130,9 @@ export default function Footer() {
 
           {/* Column 4: Regulatory & Legal Links */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-3">
-              Regulatory & Legal
-            </h4>
+            <h2 className="text-xs font-bold uppercase tracking-wider text-white mb-3">
+              Regulatory &amp; Legal
+            </h2>
             <ul className="space-y-2 text-xs text-brand-gray-400 mb-4">
               <li>
                 <Link to="/terms" className="hover:text-white transition-colors flex items-center gap-1.5">

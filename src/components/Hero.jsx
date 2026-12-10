@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FiArrowRight } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
+import { trackConversion } from '../utils/analytics';
 
 const fadeUp = {
   hidden: { opacity: 0, y: 16 },
@@ -81,7 +82,7 @@ export default function Hero({ company }) {
             animate="show"
             className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-[1.1] tracking-tight"
           >
-            Wholesale pharmaceutical export supply from India
+            Pharmaceutical Exporters in India — Wholesale Medicine Supply
           </motion.h1>
 
           <motion.p
@@ -91,8 +92,8 @@ export default function Hero({ company }) {
             animate="show"
             className="mt-4 text-sm sm:text-base text-brand-gray-300 leading-relaxed max-w-xl"
           >
-            WHO-GMP sourced branded and generic formulations for licensed distributors —
-            quote MOQ, CoA, and FOB/CIF pricing with our trade desk in minutes.
+            Indian pharmaceutical merchant exporter sourcing bulk generic and specialty formulations
+            from WHO-GMP audited manufacturers for international importers, wholesalers, and hospital buyers.
           </motion.p>
 
           <motion.div
@@ -106,6 +107,7 @@ export default function Hero({ company }) {
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackConversion('whatsapp_click', { location: 'hero' })}
               className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs uppercase tracking-wider rounded transition-colors shadow-sm"
             >
               <FaWhatsapp className="text-base" />

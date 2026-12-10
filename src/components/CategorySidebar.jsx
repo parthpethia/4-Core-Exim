@@ -15,10 +15,10 @@ export default function CategorySidebar({ categories, selectedCategory, onSelect
     <div className="w-full">
       {/* Desktop Sidebar View */}
       <div className="hidden lg:block bg-white border border-brand-gray-200 rounded-lg p-4 shadow-sm">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-brand-gray-900 border-b border-brand-gray-200 pb-2.5 mb-3 flex items-center gap-2">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-brand-gray-900 border-b border-brand-gray-200 pb-2.5 mb-3 flex items-center gap-2">
           <FiGrid className="text-brand-green-600" />
           <span>Therapeutic Categories</span>
-        </h3>
+        </h2>
         <nav className="space-y-1">
           {/* All Categories Option */}
           <button

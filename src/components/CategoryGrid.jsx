@@ -53,9 +53,9 @@ export default function CategoryGrid({ categories = [], loading = false }) {
                 />
               </div>
 
-              <h4 className="text-xs font-bold text-brand-gray-800 group-hover:text-brand-green-700 transition-colors line-clamp-2 leading-snug capitalize">
+              <h3 className="text-xs font-bold text-brand-gray-800 group-hover:text-brand-green-700 transition-colors line-clamp-2 leading-snug capitalize">
                 {cat.name}
-              </h4>
+              </h3>
 
               <span className="mt-1.5 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-brand-gray-100 text-brand-gray-600 group-hover:bg-brand-green-100 group-hover:text-brand-green-800 transition-colors">
                 {count} {count === 1 ? 'item' : 'items'}

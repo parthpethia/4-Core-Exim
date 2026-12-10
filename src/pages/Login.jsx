@@ -3,6 +3,7 @@ import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 import { FiShield, FiUser, FiBriefcase, FiAlertCircle, FiArrowRight } from 'react-icons/fi';
 import { FaGoogle, FaGithub } from 'react-icons/fa';
+import PageSEO from '../components/PageSEO';
 
 export default function Login() {
   const { user, isAdmin, signInWithOAuth, isSupabaseConfigured } = useAuth();
@@ -52,6 +53,12 @@ export default function Login() {
 
   return (
     <div className="min-h-[80vh] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 bg-brand-gray-50">
+      <PageSEO
+        title="Sign In — 4Core Exim Trade Portal"
+        description="Authorized login portal for 4Core Exim B2B importers and administrators."
+        path="/login"
+        robots="noindex, nofollow"
+      />
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         
         {/* Brand identity badge */}

@@ -7,6 +7,7 @@ import { submitInquiry, getProductById } from '../services/productService';
 import { resolveProductThumbnail } from '../utils/imageUrl';
 import { dialToMarket, DIAL_TO_ISO } from '../utils/countryInterestRank';
 import { detectMarketCountry } from '../utils/marketLocation';
+import { trackConversion } from '../utils/analytics';
 import { FiShield, FiMail, FiX, FiFileText, FiCheckCircle } from 'react-icons/fi';
 
 const ISO_TO_DIAL = Object.fromEntries(
@@ -134,6 +135,12 @@ export default function ProductCard({ product: initialProduct, categoryName, com
     }
 
     setIsSubmitted(true);
+    trackConversion('rfq_form_submit', {
+      location: 'product_card_modal',
+      product_id: product.id,
+      product_name: name,
+      market_country: resolvedMarket
+    });
   };
 
   // Determine Pharmacopeial standard from salt composition or name

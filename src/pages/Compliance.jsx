@@ -52,9 +52,26 @@ export default function Compliance() {
   return (
     <div className="bg-brand-gray-50 min-h-screen py-12">
       <PageSEO
-        title="WHO-GMP Export Compliance — Pharmaceutical Quality Standards"
-        description="4Core Exim quality management system: WHO-GMP, EU-GMP, US-FDA compliance. Certificate of Analysis (CoA), CoPP, CTD dossier support for pharmaceutical imports from India."
+        title="Pharmaceutical Export Compliance, CoA & GMP Standards India"
+        description="4Core Exim export quality assurance: WHO-GMP sourced manufacturers, batch Certificate of Analysis (CoA), CoPP, CTD dossiers & cold-chain compliance for importers."
         path="/compliance"
+        keywords="pharmaceutical exporters with COA documentation, pharmaceutical export documentation India, pharmaceutical batch traceability, pharmaceutical quality assurance suppliers, pharmaceutical suppliers with GMP certification"
+        jsonLd={[
+          {
+            '@context': 'https://schema.org',
+            '@type': 'WebPage',
+            name: 'Pharmaceutical Export Compliance Standards',
+            url: 'https://www.4coreexim.com/compliance'
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.4coreexim.com/' },
+              { '@type': 'ListItem', position: 2, name: 'Quality & Compliance', item: 'https://www.4coreexim.com/compliance' }
+            ]
+          }
+        ]}
       />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         
@@ -79,7 +96,7 @@ export default function Compliance() {
             <div key={idx} className="bg-white border border-brand-gray-200 rounded-lg p-6 shadow-sm flex flex-col justify-between">
               <div>
                 <div className="flex items-start justify-between gap-2 mb-3">
-                  <h3 className="text-base font-bold text-brand-gray-900">{pillar.title}</h3>
+                  <h2 className="text-base font-bold text-brand-gray-900">{pillar.title}</h2>
                   <span className="text-[10px] font-mono font-bold bg-brand-gray-100 border border-brand-gray-200 text-brand-gray-700 px-2 py-0.5 rounded">
                     {pillar.standard}
                   </span>

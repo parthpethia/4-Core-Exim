@@ -172,13 +172,15 @@ export default function Catalog() {
     if (!loadingMore && hasMore) fetchPage({ reset: false });
   };
 
+  const isSearchFiltered = Boolean(searchQuery.trim());
+  const isEmptyCategory = !loading && selectedCategory !== 'all' && products.length === 0 && !isSearchFiltered && pharmacopeiaFilter === 'all';
   const catalogPath = selectedCategory !== 'all' ? `/catalog/${selectedCategory}` : '/catalog';
   const seoTitle = selectedCategory !== 'all'
-    ? `${activeCategoryName} — Wholesale Pharmaceutical Export from India`
-    : 'Pharmaceutical Export Catalog — Generic & Branded Medicines from India';
+    ? `${activeCategoryName} — Wholesale Pharmaceutical Suppliers India`
+    : 'Pharmaceutical Export Catalog — Generic & Bulk Medicine Suppliers India';
   const seoDesc = selectedCategory !== 'all'
-    ? `Wholesale ${activeCategoryName} exported from India by 4Core Exim. WHO-GMP certified batches, CoA & CTD dossiers, FOB Mumbai / CIF pricing for global importers.`
-    : 'Browse 500+ WHO-GMP certified medicines for export: tablets, capsules, injections, antibiotics, oncology drugs, veterinary products. FOB Mumbai pricing for wholesale buyers.';
+    ? `Import bulk ${activeCategoryName} from India via 4Core Exim. Merchant-exported from licensed Indian manufacturers with batch CoA documentation where applicable.`
+    : 'Browse wholesale medicines from India: generic tablets, capsules, injections, antibiotics, cardiovascular, diabetes & oncology formulations for international importers.';
 
   const catalogSchemas = [
     {
@@ -207,15 +209,17 @@ export default function Catalog() {
         title={seoTitle}
         description={seoDesc}
         path={catalogPath}
+        robots={(isSearchFiltered || isEmptyCategory) ? 'noindex, follow' : undefined}
+        keywords={`${activeCategoryName}, pharmaceutical suppliers India, bulk pharmaceutical products India, generic medicine exporters India, buy medicines in bulk from India`}
         jsonLd={catalogSchemas}
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         <div className="mb-6 border-b border-brand-gray-200 pb-4">
           <span className="text-xs font-bold uppercase tracking-wider text-brand-green-600">Export Index</span>
-          <h1 className="text-2xl sm:text-3xl font-bold text-brand-gray-900 mt-0.5">Pharmaceutical Export Catalog & RFQ</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-brand-gray-900 mt-0.5">Pharmaceutical Export Catalog &amp; RFQ</h1>
           <p className="text-xs text-brand-gray-600 mt-1">
-            Browse our WHO-GMP certified inventory index. Catalog order and pricing adapt to your destination market
+            Browse our wholesale pharmaceutical export catalog sourced from licensed Indian manufacturers. Catalog order and pricing adapt to your destination market
             {activeMarket ? ` (${activeMarket.name})` : ''}. Search by salt composition, brand, strength, or pharmacopeial standard.
           </p>
         </div>

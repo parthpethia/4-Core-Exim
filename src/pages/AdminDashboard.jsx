@@ -7,6 +7,7 @@ import AdminProductForm from '../components/admin/AdminProductForm';
 import AdminCategoryManager from '../components/admin/AdminCategoryManager';
 import AdminCompanySettings from '../components/admin/AdminCompanySettings';
 import AdminInquiries from '../components/admin/AdminInquiries';
+import PageSEO from '../components/PageSEO';
 import {
   FiShield,
   FiPackage,
@@ -128,6 +129,12 @@ export default function AdminDashboard() {
 
   return (
     <div className="bg-brand-gray-50 min-h-screen py-10">
+      <PageSEO
+        title="Admin Console — 4Core Exim"
+        description="Trade Desk administrative console."
+        path="/admin"
+        robots="noindex, nofollow"
+      />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Admin Header Banner */}

@@ -3,6 +3,7 @@ import { getCompanyInfo } from '../services/productService';
 import { FiPhone, FiMail, FiMapPin, FiClock, FiSend } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
 import PageSEO from '../components/PageSEO';
+import { trackConversion } from '../utils/analytics';
 
 export default function Contact() {
   const [company, setCompany] = useState(null);
@@ -67,6 +68,11 @@ Please get in touch at your earliest convenience.
 
 Regards`;
 
+    trackConversion('rfq_form_submit', {
+      location: 'contact_page_rfq',
+      country: formData.country,
+      incoterm: formData.incoterm
+    });
     const mailtoUrl = `mailto:${company.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     window.location.href = mailtoUrl;
   };
@@ -74,9 +80,26 @@ Regards`;
   return (
     <div className="bg-brand-gray-50 min-h-screen py-12">
       <PageSEO
-        title="Contact 4Core Exim — Pharmaceutical Export Inquiry & RFQ"
-        description="Submit wholesale medicine export inquiries to 4Core Exim. Direct trade desk for quotations, MOQ, proforma invoices, batch CoA verification. WhatsApp: +91 91460 65002."
+        title="Contact 4Core Exim — Bulk Medicine Export Inquiry & RFQ India"
+        description="Request wholesale pharmaceutical quotations, MOQ, proforma invoices, and batch CoA from 4Core Exim. Direct B2B export desk for international medicine importers."
         path="/contact"
+        keywords="import medicines from India, buy medicines in bulk from India, wholesale medicines from India, pharmaceutical export company India contact, bulk pharmaceutical suppliers India"
+        jsonLd={[
+          {
+            '@context': 'https://schema.org',
+            '@type': 'ContactPage',
+            name: 'Contact 4Core Exim Trade Desk',
+            url: 'https://www.4coreexim.com/contact'
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.4coreexim.com/' },
+              { '@type': 'ListItem', position: 2, name: 'Contact Trade Desk', item: 'https://www.4coreexim.com/contact' }
+            ]
+          }
+        ]}
       />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         
@@ -98,16 +121,16 @@ Regards`;
           <div className="lg:col-span-5 space-y-4">
             
             <div className="bg-white border border-brand-gray-200 rounded-lg p-6 shadow-sm">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-brand-gray-900 mb-4 border-b border-brand-gray-200 pb-2">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-brand-gray-900 mb-4 border-b border-brand-gray-200 pb-2">
                 Trade Office Information
-              </h3>
+              </h2>
               
               <div className="space-y-4 text-xs">
                 {/* Address Card */}
                 <div className="flex gap-3">
                   <FiMapPin className="text-brand-green-600 text-sm shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="font-semibold text-brand-gray-500 uppercase text-[10px]">Registered Office Address</h4>
+                    <h3 className="font-semibold text-brand-gray-500 uppercase text-[10px]">Registered Office Address</h3>
                     <p className="text-brand-gray-900 mt-0.5 font-medium leading-relaxed">{company.address}</p>
                   </div>
                 </div>
@@ -116,8 +139,12 @@ Regards`;
                 <div className="flex gap-3">
                   <FiPhone className="text-brand-green-600 text-sm shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="font-semibold text-brand-gray-500 uppercase text-[10px]">Trade Telephone</h4>
-                    <a href={`tel:${company.phone.replace(/\s+/g, '')}`} className="text-brand-gray-900 hover:text-brand-green-600 mt-0.5 font-mono font-bold block">
+                    <h3 className="font-semibold text-brand-gray-500 uppercase text-[10px]">Trade Telephone</h3>
+                    <a
+                      href={`tel:${company.phone.replace(/\s+/g, '')}`}
+                      onClick={() => trackConversion('phone_click', { location: 'contact_page' })}
+                      className="text-brand-gray-900 hover:text-brand-green-600 mt-0.5 font-mono font-bold block"
+                    >
                       {company.phone}
                     </a>
                   </div>
@@ -127,8 +154,12 @@ Regards`;
                 <div className="flex gap-3">
                   <FiMail className="text-brand-green-600 text-sm shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="font-semibold text-brand-gray-500 uppercase text-[10px]">Corporate Export Email</h4>
-                    <a href={`mailto:${company.email}`} className="text-brand-gray-900 hover:text-brand-green-600 mt-0.5 font-medium block">
+                    <h3 className="font-semibold text-brand-gray-500 uppercase text-[10px]">Corporate Export Email</h3>
+                    <a
+                      href={`mailto:${company.email}`}
+                      onClick={() => trackConversion('email_rfq_click', { location: 'contact_page' })}
+                      className="text-brand-gray-900 hover:text-brand-green-600 mt-0.5 font-medium block"
+                    >
                       {company.email}
                     </a>
                   </div>
@@ -138,11 +169,12 @@ Regards`;
                 <div className="flex gap-3">
                   <FaWhatsapp className="text-emerald-600 text-base shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="font-semibold text-brand-gray-500 uppercase text-[10px]">WhatsApp Trade Desk</h4>
+                    <h3 className="font-semibold text-brand-gray-500 uppercase text-[10px]">WhatsApp Trade Desk</h3>
                     <a 
                       href={`https://wa.me/${company.whatsapp.replace(/[^0-9]/g, '')}`}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={() => trackConversion('whatsapp_click', { location: 'contact_page' })}
                       className="text-emerald-700 font-mono font-bold block hover:underline"
                     >
                       {company.whatsapp}
@@ -154,7 +186,7 @@ Regards`;
                 <div className="flex gap-3">
                   <FiClock className="text-brand-gray-500 text-sm shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="font-semibold text-brand-gray-500 uppercase text-[10px]">Business Hours</h4>
+                    <h3 className="font-semibold text-brand-gray-500 uppercase text-[10px]">Business Hours</h3>
                     <p className="text-brand-gray-900 mt-0.5 font-medium">{company.businessHours}</p>
                   </div>
                 </div>
@@ -165,7 +197,7 @@ Regards`;
             {/* Notice */}
             <div className="bg-brand-gray-900 text-white rounded-lg p-5 border border-brand-gray-800 text-xs">
               <span className="text-[10px] uppercase font-bold text-brand-green-400 block mb-1">Corporate Notice</span>
-              <h4 className="font-bold mb-1">B2B Wholesale Operations Only</h4>
+              <h3 className="font-bold mb-1">B2B Wholesale Operations Only</h3>
               <p className="text-brand-gray-300 leading-relaxed">
                 4Core Exim operates exclusively in wholesale distribution and export consignment supply. We do not service retail inquiries, personal prescriptions, or consumer walk-ins.
               </p>
@@ -176,9 +208,9 @@ Regards`;
           {/* Right Column: Contact Form */}
           <div className="lg:col-span-7">
             <div className="bg-white border border-brand-gray-200 rounded-lg p-6 shadow-sm">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-brand-gray-900 mb-4 border-b border-brand-gray-200 pb-2">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-brand-gray-900 mb-4 border-b border-brand-gray-200 pb-2">
                 Submit Trade Enquiry (RFQ)
-              </h3>
+              </h2>
               
               <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
