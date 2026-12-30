@@ -52,6 +52,8 @@ export default function Home() {
     return products.filter(p => p.category === catId).slice(0, 5);
   };
 
+  const totalCatalogCount = categories.reduce((sum, c) => sum + (c.productCount || 0), 0) || products.length;
+
   const handleFormChange = (e) => {
     setFormData({
       ...formData,
@@ -251,7 +253,7 @@ Regards`;
               to="/catalog"
               className="text-xs font-bold text-brand-green-600 hover:text-brand-green-700 flex items-center gap-1"
             >
-              <span>View Full Index ({products.length} Items)</span>
+              <span>View Full Index ({totalCatalogCount.toLocaleString()} Items)</span>
               <FiArrowRight />
             </Link>
           </div>

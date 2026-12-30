@@ -35,7 +35,7 @@ export default function AdminCompanySettings() {
             compliance: data.aboutFull?.compliance || ''
           }
         });
-      } catch (err) {
+      } catch {
         setError('Failed to load company settings.');
       } finally {
         setLoading(false);

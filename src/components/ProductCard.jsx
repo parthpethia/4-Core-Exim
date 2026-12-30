@@ -33,34 +33,20 @@ export default function ProductCard({ product: initialProduct, categoryName, com
     hydratedRef.current = !initialProduct?.isLite;
   }, [initialProduct]);
 
-  // Progressive detail load — only when card is near viewport
-  useEffect(() => {
-    if (!product?.isLite || !product?.id || hydratedRef.current) return undefined;
-    const node = cardRef.current;
-    if (!node || typeof IntersectionObserver === 'undefined') {
-      getProductById(product.id, { marketCountry }).then((full) => {
-        if (full) {
-          hydratedRef.current = true;
-          setProduct((prev) => ({ ...prev, ...full, isLite: false }));
-        }
-      });
-      return undefined;
+  // Hydrate full product detail only on explicit user action (avoids N+1 RPC calls while scrolling)
+  const ensureFullProduct = async () => {
+    if (!product?.isLite || !product?.id || hydratedRef.current) return;
+    const full = await getProductById(product.id, { marketCountry });
+    if (full) {
+      hydratedRef.current = true;
+      setProduct((prev) => ({ ...prev, ...full, isLite: false }));
     }
+  };
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting) || hydratedRef.current) return;
-        hydratedRef.current = true;
-        observer.disconnect();
-        getProductById(product.id, { marketCountry }).then((full) => {
-          if (full) setProduct((prev) => ({ ...prev, ...full, isLite: false }));
-        });
-      },
-      { rootMargin: '200px 0px', threshold: 0.01 }
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [product?.id, product?.isLite, marketCountry]);
+  const openCoaModal = async () => {
+    await ensureFullProduct();
+    setShowCoaModal(true);
+  };
 
   const {
     name,
@@ -180,16 +166,7 @@ export default function ProductCard({ product: initialProduct, categoryName, com
         
         {/* Quick Batch CoA Trigger */}
         <button
-          onClick={async () => {
-            if (product.isLite && product.id) {
-              const full = await getProductById(product.id, { marketCountry });
-              if (full) {
-                hydratedRef.current = true;
-                setProduct((prev) => ({ ...prev, ...full, isLite: false }));
-              }
-            }
-            setShowCoaModal(true);
-          }}
+          onClick={openCoaModal}
           className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 border border-brand-gray-300 hover:border-brand-green-600 bg-white text-brand-gray-800 font-bold text-xs rounded transition-colors shrink-0 cursor-pointer self-start sm:self-center"
         >
           <FiFileText className="text-brand-green-600 text-xs" />
@@ -349,7 +326,7 @@ export default function ProductCard({ product: initialProduct, categoryName, com
               />
             </div>
             <button
-              onClick={() => setShowCoaModal(true)}
+              onClick={openCoaModal}
               className="w-full sm:w-auto px-4 py-2.5 border border-brand-gray-300 hover:border-brand-green-600 hover:bg-brand-green-50 text-brand-gray-800 text-xs font-bold rounded transition-colors cursor-pointer flex items-center justify-center gap-1.5"
             >
               <FiFileText className="text-brand-green-600" />

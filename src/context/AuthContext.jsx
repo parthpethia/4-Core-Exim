@@ -2,10 +2,8 @@ import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { supabase, isSupabaseConfigured } from '../services/supabaseClient';
 import { AuthContext } from './authContextDef';
 
-const DEFAULT_ADMIN_EMAILS = ['admin@4coreexim.com', 'exports@4coreexim.com'];
-
 /**
- * Determine if an email belongs to an administrator.
+ * Determine if an email belongs to an administrator via explicit env config.
  * @param {string} email
  * @returns {boolean}
  */
@@ -16,8 +14,8 @@ function checkIsAdminEmail(email) {
     .map(e => e.trim().toLowerCase())
     .filter(Boolean);
 
-  const adminList = configuredAdmins.length > 0 ? configuredAdmins : DEFAULT_ADMIN_EMAILS;
-  return adminList.includes(email.toLowerCase());
+  if (configuredAdmins.length === 0) return false;
+  return configuredAdmins.includes(email.toLowerCase());
 }
 
 export function AuthProvider({ children }) {
@@ -36,13 +34,13 @@ export function AuthProvider({ children }) {
 
     const email = currentUser.email.toLowerCase().trim();
 
-    // Fast check: static admin list or JWT metadata
+    // Fast check: explicit env admin list or server-controlled app_metadata (never user_metadata)
     if (checkIsAdminEmail(email)) {
       setIsDbAdmin(true);
       return true;
     }
 
-    if (currentUser.user_metadata?.role === 'admin' || currentUser.app_metadata?.role === 'admin') {
+    if (currentUser.app_metadata?.role === 'admin') {
       setIsDbAdmin(true);
       return true;
     }
@@ -79,12 +77,12 @@ export function AuthProvider({ children }) {
     return false;
   }, []);
 
-  // Determine user role dynamically
+  // Determine user role dynamically (never trust editable user_metadata)
   const role = useMemo(() => {
     if (!user) return null;
     const email = user.email?.toLowerCase().trim();
     const isEmailAdmin = checkIsAdminEmail(email);
-    const isMetaAdmin = user.user_metadata?.role === 'admin' || user.app_metadata?.role === 'admin';
+    const isMetaAdmin = user.app_metadata?.role === 'admin';
     return (isEmailAdmin || isMetaAdmin || isDbAdmin) ? 'admin' : 'user';
   }, [user, isDbAdmin]);
 

@@ -1,12 +1,17 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
-import { getProducts, getCategories, getInquiries, getAllCategories } from '../services/productService';
+import {
+  getAdminCatalogStats,
+  getAdminProductsPaginated,
+  getAllCategories
+} from '../services/adminService';
 import AdminProductTable from '../components/admin/AdminProductTable';
 import AdminProductForm from '../components/admin/AdminProductForm';
 import AdminCategoryManager from '../components/admin/AdminCategoryManager';
 import AdminCompanySettings from '../components/admin/AdminCompanySettings';
 import AdminInquiries from '../components/admin/AdminInquiries';
+import AdminAuditLogs from '../components/admin/AdminAuditLogs';
 import PageSEO from '../components/PageSEO';
 import {
   FiShield,
@@ -19,89 +24,84 @@ import {
   FiSettings,
   FiInbox,
   FiBarChart2,
-  FiPlus
+  FiPlus,
+  FiAlertTriangle,
+  FiClock
 } from 'react-icons/fi';
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: FiBarChart2 },
   { id: 'products', label: 'Products', icon: FiPackage },
   { id: 'categories', label: 'Categories', icon: FiLayers },
-  { id: 'company', label: 'Company', icon: FiSettings },
   { id: 'inquiries', label: 'Inquiries', icon: FiInbox },
+  { id: 'audit', label: 'Audit Logs', icon: FiClock },
+  { id: 'company', label: 'Company', icon: FiSettings }
 ];
 
 export default function AdminDashboard() {
   const { user, signOut, isSupabaseConfigured } = useAuth();
   const [activeTab, setActiveTab] = useState('overview');
 
-  // Overview data
-  const [products, setProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [inquiries, setInquiries] = useState([]);
+  // Exact server-side stats + recent 8 products + shared categories
+  const [stats, setStats] = useState(null);
+  const [recentProducts, setRecentProducts] = useState([]);
+  const [allCategories, setAllCategories] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Product form state
+  // One-shot filter preset when jumping from Overview hygiene cards to Products
+  const [productPreset, setProductPreset] = useState({ issue: 'all', status: 'all' });
+
+  // Product form modal state
   const [showProductForm, setShowProductForm] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [productRefreshKey, setProductRefreshKey] = useState(0);
   const [toast, setToast] = useState(null);
 
-  // All categories for the product form dropdown
-  const [allCategories, setAllCategories] = useState([]);
+  const loadStats = useCallback(async () => {
+    try {
+      const s = await getAdminCatalogStats();
+      setStats(s);
+    } catch (err) {
+      console.error('Failed to load catalog stats:', err);
+    }
+  }, []);
+
+  const loadAllOverview = useCallback(async () => {
+    try {
+      const [s, recent, cats] = await Promise.all([
+        getAdminCatalogStats(),
+        getAdminProductsPaginated({ page: 1, pageSize: 10, sortBy: 'created_at', sortOrder: 'desc' }),
+        getAllCategories()
+      ]);
+      setStats(s);
+      setRecentProducts(recent.products);
+      setAllCategories(cats);
+    } catch (err) {
+      console.error('Failed to load admin overview:', err);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    async function loadData() {
-      try {
-        const [prodList, catList] = await Promise.all([
-          getProducts({ lean: true, limit: 50 }),
-          getCategories()
-        ]);
-        setProducts(prodList);
-        setCategories(catList);
-
-        // Try loading inquiries (may fail if no RLS access yet)
-        try {
-          const inqList = await getInquiries();
-          setInquiries(inqList);
-        } catch {
-          // Silently handle — inquiries table may not exist yet
-          setInquiries([]);
-        }
-
-        // Load all categories for product form
-        try {
-          const allCats = await getAllCategories();
-          setAllCategories(allCats);
-        } catch {
-          setAllCategories(catList);
-        }
-      } catch (err) {
-        console.error('Failed to load admin metrics:', err);
-      } finally {
-        setLoading(false);
-      }
-    }
-    loadData();
-  }, [productRefreshKey]);
+    loadAllOverview();
+  }, [loadAllOverview]);
 
   const adminEmail = user?.email || 'admin@4coreexim.com';
   const provider = user?.app_metadata?.provider || 'oauth';
 
-  // Count monograph standards (word-boundary match to avoid false positives)
-  const pharmaRegex = (standard) => new RegExp(`\\b${standard}\\b`, 'i');
-  const ipCount = products.filter(p => pharmaRegex('IP').test(`${p.name} ${p.saltComposition || ''}`)).length;
-  const bpCount = products.filter(p => pharmaRegex('BP').test(`${p.name} ${p.saltComposition || ''}`)).length;
-  const uspCount = products.filter(p => pharmaRegex('USP').test(`${p.name} ${p.saltComposition || ''}`)).length;
-
-  // O(1) category lookup map
   const categoryMap = useMemo(() => {
     const map = {};
-    categories.forEach(c => { map[c.id] = c.name; });
+    allCategories.forEach((c) => { map[c.id] = c.name; });
     return map;
-  }, [categories]);
+  }, [allCategories]);
 
-  // New inquiry count
-  const newInquiryCount = inquiries.filter(i => i.status === 'new').length;
+  const newInquiryCount = stats?.newInquiries || 0;
+
+  const jumpToProducts = (issue = 'all', status = 'all') => {
+    setProductPreset({ issue, status });
+    setActiveTab('products');
+  };
 
   const handleEditProduct = (product) => {
     setEditingProduct(product);
@@ -116,16 +116,60 @@ export default function AdminDashboard() {
   const handleProductSaved = (savedProduct, isEdit) => {
     setShowProductForm(false);
     setEditingProduct(null);
-    setProductRefreshKey(k => k + 1);
+    setProductRefreshKey((k) => k + 1);
+    loadStats();
     const label = savedProduct?.name ? `"${savedProduct.name}"` : 'Product';
     setToast(isEdit ? `${label} updated.` : `${label} added to catalog.`);
   };
+
+  const handleProductsRefreshed = useCallback(({ statsOnly = false } = {}) => {
+    if (statsOnly) {
+      loadStats();
+    } else {
+      loadAllOverview();
+    }
+  }, [loadStats, loadAllOverview]);
+
+  const handleConsumePreset = useCallback(() => {
+    setProductPreset({ issue: 'all', status: 'all' });
+  }, []);
 
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(null), 4000);
     return () => clearTimeout(timer);
   }, [toast]);
+
+  const healthCards = stats ? [
+    {
+      label: 'Missing Images (Active)',
+      value: stats.activeMissingImage,
+      sub: `${stats.missingImage} across all products`,
+      tone: 'amber',
+      onClick: () => jumpToProducts('missing_image', 'active')
+    },
+    {
+      label: 'Zero / Missing Price',
+      value: stats.zeroPrice,
+      sub: `${stats.activeZeroPrice} still active`,
+      tone: stats.activeZeroPrice > 0 ? 'red' : 'slate',
+      onClick: () => jumpToProducts('zero_price', 'all')
+    },
+    {
+      label: 'Missing Salt (Active)',
+      value: stats.activeMissingSalt,
+      sub: `${stats.missingSalt} total missing`,
+      tone: 'amber',
+      onClick: () => jumpToProducts('missing_salt', 'active')
+    },
+    {
+      label: 'Missing MOQ (Active)',
+      value: stats.activeMissingMoq,
+      sub: `${stats.missingMoq} total missing`,
+      tone: 'amber',
+      onClick: () => jumpToProducts('missing_moq', 'active')
+    }
+  ] : [];
 
   return (
     <div className="bg-brand-gray-50 min-h-screen py-10">
@@ -144,7 +188,7 @@ export default function AdminDashboard() {
               <FiShield />
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight">
                   Trade Desk Control Console
                 </h1>
@@ -167,6 +211,7 @@ export default function AdminDashboard() {
               <span>Public Catalog View</span>
             </Link>
             <button
+              type="button"
               onClick={() => signOut()}
               className="px-3 py-2 border border-brand-gray-700 hover:bg-brand-gray-800 text-brand-gray-300 rounded text-xs font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer"
             >
@@ -178,7 +223,7 @@ export default function AdminDashboard() {
 
         {/* Tab Navigation */}
         <div className="flex items-center gap-1 mb-6 overflow-x-auto pb-1">
-          {TABS.map(tab => {
+          {TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
             const badge = tab.id === 'inquiries' && newInquiryCount > 0 ? newInquiryCount : null;
@@ -186,6 +231,7 @@ export default function AdminDashboard() {
             return (
               <button
                 key={tab.id}
+                type="button"
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0 ${
                   isActive
@@ -207,40 +253,58 @@ export default function AdminDashboard() {
           })}
         </div>
 
-        {/* Tab Content */}
-
         {/* ===== OVERVIEW TAB ===== */}
         {activeTab === 'overview' && (
           <div className="space-y-6">
-            {/* Quick Metrics Cards */}
+            {/* Exact Server-Side KPI Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-white border border-brand-gray-200 rounded-xl p-5 shadow-sm">
+              <button
+                type="button"
+                onClick={() => jumpToProducts('all', 'active')}
+                className="text-left bg-white border border-brand-gray-200 hover:border-brand-green-400 rounded-xl p-5 shadow-sm transition-colors cursor-pointer"
+              >
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold uppercase text-brand-gray-500">Live Inventory Index</span>
+                  <span className="text-xs font-bold uppercase text-brand-gray-500">Live Inventory</span>
                   <div className="p-2 bg-brand-green-50 text-brand-green-600 rounded-lg">
                     <FiPackage className="text-base" />
                   </div>
                 </div>
                 <div className="text-2xl font-extrabold text-brand-gray-900 font-mono">
-                  {loading ? '...' : products.length}
+                  {loading || !stats ? '...' : stats.activeProducts.toLocaleString()}
                 </div>
-                <span className="text-[11px] text-brand-gray-500 mt-1 block">Active formulations listed</span>
-              </div>
+                <span className="text-[11px] text-brand-gray-500 mt-1 block">
+                  {stats ? `${stats.totalProducts.toLocaleString()} total · ${stats.inactiveProducts.toLocaleString()} inactive` : 'Active formulations'}
+                </span>
+              </button>
 
-              <div className="bg-white border border-brand-gray-200 rounded-xl p-5 shadow-sm">
+              <button
+                type="button"
+                onClick={() => setActiveTab('categories')}
+                className="text-left bg-white border border-brand-gray-200 hover:border-blue-400 rounded-xl p-5 shadow-sm transition-colors cursor-pointer"
+              >
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold uppercase text-brand-gray-500">Therapeutic Categories</span>
+                  <span className="text-xs font-bold uppercase text-brand-gray-500">Categories</span>
                   <div className="p-2 bg-blue-50 text-blue-600 rounded-lg">
                     <FiLayers className="text-base" />
                   </div>
                 </div>
                 <div className="text-2xl font-extrabold text-brand-gray-900 font-mono">
-                  {loading ? '...' : categories.length}
+                  {loading || !stats ? '...' : stats.activeCategories}
                 </div>
-                <span className="text-[11px] text-brand-gray-500 mt-1 block">Classification segments</span>
-              </div>
+                <span className="text-[11px] text-brand-gray-500 mt-1 block">
+                  {stats?.emptyCategories != null && stats.emptyCategories > 0 ? (
+                    <span className="text-amber-700 font-bold">{stats.emptyCategories} empty active</span>
+                  ) : (
+                    `${stats?.totalCategories ?? allCategories.length} total segments`
+                  )}
+                </span>
+              </button>
 
-              <div className="bg-white border border-brand-gray-200 rounded-xl p-5 shadow-sm">
+              <button
+                type="button"
+                onClick={() => setActiveTab('inquiries')}
+                className="text-left bg-white border border-brand-gray-200 hover:border-amber-400 rounded-xl p-5 shadow-sm transition-colors cursor-pointer"
+              >
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs font-bold uppercase text-brand-gray-500">B2B Inquiries</span>
                   <div className="p-2 bg-amber-50 text-amber-600 rounded-lg">
@@ -248,36 +312,70 @@ export default function AdminDashboard() {
                   </div>
                 </div>
                 <div className="text-2xl font-extrabold text-brand-gray-900 font-mono">
-                  {loading ? '...' : inquiries.length}
+                  {loading || !stats ? '...' : stats.totalInquiries}
                 </div>
                 <span className="text-[11px] text-brand-gray-500 mt-1 block">
                   {newInquiryCount > 0 ? (
-                    <span className="text-brand-green-700 font-bold">{newInquiryCount} new, awaiting response</span>
+                    <span className="text-brand-green-700 font-bold">{newInquiryCount} new awaiting response</span>
                   ) : (
                     'Total leads received'
                   )}
                 </span>
-              </div>
+              </button>
 
               <div className="bg-white border border-brand-gray-200 rounded-xl p-5 shadow-sm">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold uppercase text-brand-gray-500">Pharmacopeia Standards</span>
+                  <span className="text-xs font-bold uppercase text-brand-gray-500">Pharmacopeia</span>
                   <div className="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
                     <FiFileText className="text-base" />
                   </div>
                 </div>
                 <div className="text-xs font-bold text-brand-gray-800 space-y-0.5">
-                  <div>IP: <span className="font-mono text-brand-green-700">{ipCount}</span></div>
-                  <div>BP: <span className="font-mono text-brand-green-700">{bpCount}</span> | USP: <span className="font-mono text-brand-green-700">{uspCount}</span></div>
+                  <div>IP: <span className="font-mono text-brand-green-700">{stats?.ipCount != null ? stats.ipCount.toLocaleString() : '—'}</span></div>
+                  <div>BP: <span className="font-mono text-brand-green-700">{stats?.bpCount != null ? stats.bpCount.toLocaleString() : '—'}</span> | USP: <span className="font-mono text-brand-green-700">{stats?.uspCount != null ? stats.uspCount.toLocaleString() : '—'}</span></div>
                 </div>
-                <span className="text-[10px] text-brand-gray-500 mt-1 block">Standardized monographs</span>
+                <span className="text-[10px] text-brand-gray-500 mt-1 block">
+                  {stats?.ipCount != null ? 'Active catalog monographs' : 'Run migration 007 for exact breakdown'}
+                </span>
               </div>
             </div>
 
+            {/* Data Health / Needs Attention Cards */}
+            {stats && (
+              <div className="bg-white border border-brand-gray-200 rounded-xl p-5 shadow-sm">
+                <div className="flex items-center gap-2 mb-3">
+                  <FiAlertTriangle className="text-amber-600 text-sm" />
+                  <h2 className="text-xs font-bold text-brand-gray-900 uppercase tracking-wider">
+                    Catalog Data Hygiene — Click any card to fix
+                  </h2>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  {healthCards.map((c) => (
+                    <button
+                      key={c.label}
+                      type="button"
+                      onClick={c.onClick}
+                      className={`text-left rounded-lg border p-3.5 transition-colors cursor-pointer ${
+                        c.tone === 'red'
+                          ? 'bg-red-50/70 border-red-200 hover:bg-red-50'
+                          : c.tone === 'amber'
+                          ? 'bg-amber-50/60 border-amber-200 hover:bg-amber-50'
+                          : 'bg-brand-gray-50 border-brand-gray-200 hover:bg-brand-gray-100'
+                      }`}
+                    >
+                      <div className="text-[10px] font-bold uppercase text-brand-gray-600">{c.label}</div>
+                      <div className="text-xl font-extrabold font-mono text-brand-gray-900 mt-1">
+                        {Number(c.value || 0).toLocaleString()}
+                      </div>
+                      <div className="text-[10px] text-brand-gray-500 mt-0.5">{c.sub}</div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Two Column Content */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-              {/* Product Table Preview */}
               <div className="lg:col-span-2 bg-white border border-brand-gray-200 rounded-xl p-6 shadow-sm">
                 <div className="flex items-center justify-between mb-4 border-b border-brand-gray-150 pb-3">
                   <div>
@@ -288,6 +386,7 @@ export default function AdminDashboard() {
                   </div>
                   <div className="flex items-center gap-2">
                     <button
+                      type="button"
                       onClick={handleAddProduct}
                       className="px-3 py-1.5 bg-brand-green-600 hover:bg-brand-green-700 text-white rounded text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-1 shadow-sm"
                     >
@@ -295,6 +394,7 @@ export default function AdminDashboard() {
                       <span>Add Product</span>
                     </button>
                     <button
+                      type="button"
                       onClick={() => setActiveTab('products')}
                       className="text-xs font-bold text-brand-green-600 hover:text-brand-green-700 flex items-center gap-1 cursor-pointer"
                     >
@@ -315,13 +415,17 @@ export default function AdminDashboard() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-brand-gray-100">
-                      {products.slice(0, 8).map((p) => (
-                        <tr key={p.id} className="hover:bg-brand-gray-50 transition-colors">
+                      {recentProducts.map((p) => (
+                        <tr
+                          key={p.id}
+                          onClick={() => handleEditProduct(p)}
+                          className="hover:bg-brand-gray-50 transition-colors cursor-pointer"
+                        >
                           <td className="py-2.5 px-3 font-bold text-brand-gray-900">{p.name}</td>
                           <td className="py-2.5 px-3 capitalize text-brand-gray-700 text-[11px]">
                             {categoryMap[p.category] || p.category}
                           </td>
-                          <td className="py-2.5 px-3 font-mono text-brand-gray-800">
+                          <td className="py-2.5 px-3 font-mono text-brand-gray-800 whitespace-nowrap">
                             {p.currency} {p.price}
                           </td>
                           <td className="py-2.5 px-3">
@@ -342,52 +446,56 @@ export default function AdminDashboard() {
                 </div>
 
                 <div className="mt-4 pt-3 border-t border-brand-gray-150 flex items-center justify-between text-xs text-brand-gray-500">
-                  <span>Showing 8 of {products.length} catalog items</span>
+                  <span>
+                    Showing {recentProducts.length} of {stats ? stats.totalProducts.toLocaleString() : '—'} catalog items
+                  </span>
                   <button
+                    type="button"
                     onClick={() => setActiveTab('products')}
                     className="font-bold text-brand-green-600 hover:underline cursor-pointer"
                   >
-                    View all formulations &rarr;
+                    Manage all formulations &rarr;
                   </button>
                 </div>
               </div>
 
-              {/* Right Column */}
               <div className="space-y-6">
-
-                {/* Quick Actions */}
                 <div className="bg-white border border-brand-gray-200 rounded-xl p-6 shadow-sm">
                   <h2 className="text-sm font-bold text-brand-gray-900 uppercase tracking-wider mb-3 border-b border-brand-gray-150 pb-2">
                     Quick Actions
                   </h2>
                   <div className="space-y-2">
                     <button
+                      type="button"
                       onClick={handleAddProduct}
                       className="w-full flex items-center gap-2 px-3 py-2.5 bg-brand-green-50 hover:bg-brand-green-100 text-brand-green-800 rounded-lg text-xs font-bold transition-colors cursor-pointer"
                     >
                       <FiPlus /> Add New Product
                     </button>
                     <button
+                      type="button"
+                      onClick={() => jumpToProducts('missing_image', 'active')}
+                      className="w-full flex items-center gap-2 px-3 py-2.5 bg-brand-gray-50 hover:bg-brand-gray-100 text-brand-gray-700 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                    >
+                      <FiAlertTriangle className="text-amber-600" /> Fix Missing Images
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => setActiveTab('categories')}
                       className="w-full flex items-center gap-2 px-3 py-2.5 bg-brand-gray-50 hover:bg-brand-gray-100 text-brand-gray-700 rounded-lg text-xs font-bold transition-colors cursor-pointer"
                     >
-                      <FiLayers /> Manage Categories
+                      <FiLayers /> Manage / Merge Categories
                     </button>
                     <button
-                      onClick={() => setActiveTab('inquiries')}
+                      type="button"
+                      onClick={() => setActiveTab('audit')}
                       className="w-full flex items-center gap-2 px-3 py-2.5 bg-brand-gray-50 hover:bg-brand-gray-100 text-brand-gray-700 rounded-lg text-xs font-bold transition-colors cursor-pointer"
                     >
-                      <FiInbox /> View Inquiries
-                      {newInquiryCount > 0 && (
-                        <span className="bg-brand-green-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full ml-auto">
-                          {newInquiryCount}
-                        </span>
-                      )}
+                      <FiClock /> View Audit Logs
                     </button>
                   </div>
                 </div>
 
-                {/* System Config */}
                 <div className="bg-white border border-brand-gray-200 rounded-xl p-6 shadow-sm">
                   <h2 className="text-sm font-bold text-brand-gray-900 uppercase tracking-wider mb-3 border-b border-brand-gray-150 pb-2 flex items-center gap-2">
                     <FiSettings className="text-brand-green-600" />
@@ -412,7 +520,6 @@ export default function AdminDashboard() {
                   </div>
                 </div>
               </div>
-
             </div>
           </div>
         )}
@@ -422,19 +529,18 @@ export default function AdminDashboard() {
           <AdminProductTable
             onEditProduct={handleEditProduct}
             onAddProduct={handleAddProduct}
-            onRefresh={() => setProductRefreshKey(k => k + 1)}
+            onRefresh={handleProductsRefreshed}
             refreshKey={productRefreshKey}
+            categories={allCategories}
+            initialIssue={productPreset.issue}
+            initialStatus={productPreset.status}
+            onConsumePreset={handleConsumePreset}
           />
         )}
 
         {/* ===== CATEGORIES TAB ===== */}
         {activeTab === 'categories' && (
-          <AdminCategoryManager />
-        )}
-
-        {/* ===== COMPANY TAB ===== */}
-        {activeTab === 'company' && (
-          <AdminCompanySettings />
+          <AdminCategoryManager onChanged={loadAllOverview} />
         )}
 
         {/* ===== INQUIRIES TAB ===== */}
@@ -442,9 +548,18 @@ export default function AdminDashboard() {
           <AdminInquiries />
         )}
 
+        {/* ===== AUDIT LOGS TAB ===== */}
+        {activeTab === 'audit' && (
+          <AdminAuditLogs />
+        )}
+
+        {/* ===== COMPANY TAB ===== */}
+        {activeTab === 'company' && (
+          <AdminCompanySettings />
+        )}
       </div>
 
-      {/* Product Form Modal (shared across tabs) */}
+      {/* Product Form Modal */}
       <AdminProductForm
         isOpen={showProductForm}
         onClose={() => { setShowProductForm(false); setEditingProduct(null); }}
@@ -453,7 +568,6 @@ export default function AdminDashboard() {
         categories={allCategories}
       />
 
-      {/* Toast Notification */}
       {toast && (
         <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-2.5 bg-brand-gray-900 text-white text-xs font-bold rounded-lg shadow-lg border border-brand-gray-700">
           <FiCheckCircle className="text-brand-green-400 text-sm shrink-0" />

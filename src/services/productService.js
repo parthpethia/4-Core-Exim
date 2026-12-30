@@ -27,29 +27,42 @@ export { getFxRateMap } from './fxService';
 // Admin CRUD & management
 export {
   invalidateCatalogCache,
+  getAdminCatalogStats,
   getAdminProducts,
+  getAdminProductsPaginated,
+  fetchAllAdminProductsForExport,
   getAdminProductById,
   checkProductSlugAvailable,
   getAllCategories,
+  mergeCategory,
   createProduct,
   updateProduct,
+  duplicateProduct,
   deleteProduct,
   hardDeleteProduct,
   toggleProductActive,
+  bulkUpdateProducts,
+  bulkHardDeleteProducts,
+  getProductMarkets,
+  upsertProductMarket,
+  deleteProductMarket,
   createCategory,
   updateCategory,
   deleteCategory,
   updateCompanySettings,
   mapSupabaseError,
   logAuditEvent,
-  getAdminProductsPaginated
+  getAuditLogs
 } from './adminService';
 
 // B2B inquiry management
 export {
   submitInquiry,
   getInquiries,
+  getInquiriesPaginated,
+  getInquiryStatusCounts,
   updateInquiryStatus,
+  deleteInquiry,
   getCountryInterestSummary
 } from './inquiryService';
 

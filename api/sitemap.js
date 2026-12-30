@@ -42,18 +42,31 @@ async function fetchSupabaseCatalog() {
     Accept: 'application/json'
   };
 
-  // Fetch all active categories and active products (paginated if > 1000)
-  const [catRes, prodRes] = await Promise.all([
-    fetch(`${supabaseUrl}/rest/v1/categories?is_active=eq.true&select=id,updated_at&order=sort_order.asc`, { headers }),
-    fetch(`${supabaseUrl}/rest/v1/products?is_active=eq.true&select=id,category_id,updated_at&order=created_at.desc&limit=5000`, { headers })
-  ]);
+  const catRes = await fetch(
+    `${supabaseUrl}/rest/v1/categories?is_active=eq.true&select=id,updated_at&order=sort_order.asc`,
+    { headers }
+  );
+  if (!catRes.ok) {
+    throw new Error(`Supabase categories REST status ${catRes.status}`);
+  }
+  const categories = await catRes.json();
 
-  if (!catRes.ok || !prodRes.ok) {
-    throw new Error(`Supabase REST status ${catRes.status}/${prodRes.status}`);
+  // Paginate products in 1,000-row chunks (PostgREST default max-rows is 1,000)
+  const PAGE_SIZE = 1000;
+  const products = [];
+  for (let offset = 0; ; offset += PAGE_SIZE) {
+    const prodRes = await fetch(
+      `${supabaseUrl}/rest/v1/products?is_active=eq.true&select=id,category_id,updated_at&order=id.asc&limit=${PAGE_SIZE}&offset=${offset}`,
+      { headers: { ...headers, Range: `${offset}-${offset + PAGE_SIZE - 1}` } }
+    );
+    if (!prodRes.ok) {
+      throw new Error(`Supabase products REST status ${prodRes.status} at offset ${offset}`);
+    }
+    const batch = await prodRes.json();
+    products.push(...batch);
+    if (batch.length < PAGE_SIZE) break;
   }
 
-  const categories = await catRes.json();
-  const products = await prodRes.json();
   return { categories, products };
 }
 

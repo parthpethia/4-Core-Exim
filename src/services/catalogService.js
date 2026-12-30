@@ -1,7 +1,6 @@
 import { supabase, isSupabaseConfigured } from './supabaseClient';
 import companyDataFallback from '../data/company.json';
 import categoriesDataFallback from '../data/categories.json';
-import productsDataFallback from '../data/products.json';
 import {
   convertPrice,
   getMarketCategoryBoost,
@@ -14,6 +13,15 @@ import {
 import { cacheGetOrSet } from '../utils/queryCache';
 import { getFxRateMap } from './fxService';
 import { FX_FALLBACK, MARKET_CURRENCY } from './fxService';
+
+// Lazy-load the large static fallback JSON only when Supabase is unavailable
+let _fallbackProductsPromise = null;
+async function loadProductsFallback() {
+  if (!_fallbackProductsPromise) {
+    _fallbackProductsPromise = import('../data/products.json').then((m) => m.default || []);
+  }
+  return _fallbackProductsPromise;
+}
 
 /** Default page size for public catalog lists */
 export const CATALOG_PAGE_SIZE = 24;
@@ -86,7 +94,8 @@ function companyRowToFrontend(row) {
   };
 }
 
-function mapCategoriesFallback(marketCountry) {
+async function mapCategoriesFallback(marketCountry) {
+  const productsDataFallback = await loadProductsFallback();
   const counts = {};
   productsDataFallback.forEach(product => {
     counts[product.category] = (counts[product.category] || 0) + 1;
@@ -135,7 +144,8 @@ function enrichFallbackProduct(product, marketCountry, fxMap) {
   };
 }
 
-function filterProductsFallback(filters = {}) {
+async function filterProductsFallback(filters = {}) {
+  const productsDataFallback = await loadProductsFallback();
   const fxMap = FX_FALLBACK;
   const marketCountry = filters.marketCountry || null;
   let filtered = productsDataFallback.map(p =>
@@ -466,6 +476,7 @@ export const getCountries = async ({ targetOnly = true } = {}) => {
  */
 export const getProductById = async (id, options = {}) => {
   if (!isSupabaseConfigured) {
+    const productsDataFallback = await loadProductsFallback();
     const product = productsDataFallback.find(p => p.id === id);
     return product ? enrichFallbackProduct(product, options.marketCountry || null, FX_FALLBACK) : null;
   }
@@ -492,6 +503,7 @@ export const getProductById = async (id, options = {}) => {
     return productRowToFrontend(data);
   } catch (err) {
     console.warn('[4Core Exim] Failed to fetch product by ID:', err.message);
+    const productsDataFallback = await loadProductsFallback();
     const product = productsDataFallback.find(p => p.id === id);
     return product ? enrichFallbackProduct(product, options.marketCountry || null, FX_FALLBACK) : null;
   }

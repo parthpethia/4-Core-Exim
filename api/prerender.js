@@ -82,13 +82,25 @@ async function fetchCategoriesAndProducts(categoryId = null) {
       const prodFilter = categoryId
         ? `&category_id=eq.${encodeURIComponent(categoryId)}`
         : '';
-      const [catRes, prodRes] = await Promise.all([
-        fetch(`${sb.url}/rest/v1/categories?is_active=eq.true&select=id,name&order=sort_order.asc`, { headers: sb.headers }),
-        fetch(`${sb.url}/rest/v1/products?is_active=eq.true${prodFilter}&select=id,name,category_id,salt_composition,strength,manufacturer&limit=500`, { headers: sb.headers })
-      ]);
-      if (catRes.ok && prodRes.ok) {
+      const catRes = await fetch(
+        `${sb.url}/rest/v1/categories?is_active=eq.true&select=id,name&order=sort_order.asc`,
+        { headers: sb.headers }
+      );
+      if (catRes.ok) {
         const categories = await catRes.json();
-        const products = (await prodRes.json()).map((r) => ({
+        const PAGE_SIZE = 1000;
+        const rows = [];
+        for (let offset = 0; ; offset += PAGE_SIZE) {
+          const prodRes = await fetch(
+            `${sb.url}/rest/v1/products?is_active=eq.true${prodFilter}&select=id,name,category_id,salt_composition,strength,manufacturer&order=id.asc&limit=${PAGE_SIZE}&offset=${offset}`,
+            { headers: { ...sb.headers, Range: `${offset}-${offset + PAGE_SIZE - 1}` } }
+          );
+          if (!prodRes.ok) break;
+          const batch = await prodRes.json();
+          rows.push(...batch);
+          if (batch.length < PAGE_SIZE) break;
+        }
+        const products = rows.map((r) => ({
           id: r.id,
           name: r.name,
           category: r.category_id,
