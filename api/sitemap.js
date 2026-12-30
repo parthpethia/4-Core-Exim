@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { EXPORT_GUIDES } from '../src/data/exportGuides.js';
 
-const BASE_URL = 'https://www.4coreexim.com';
+const BASE_URL = 'https://4coreexim.com';
 
 function escapeXml(str) {
   return String(str)

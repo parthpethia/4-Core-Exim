@@ -61,14 +61,14 @@ export default function Compliance() {
             '@context': 'https://schema.org',
             '@type': 'WebPage',
             name: 'Pharmaceutical Export Compliance Standards',
-            url: 'https://www.4coreexim.com/compliance'
+            url: 'https://4coreexim.com/compliance'
           },
           {
             '@context': 'https://schema.org',
             '@type': 'BreadcrumbList',
             itemListElement: [
-              { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.4coreexim.com/' },
-              { '@type': 'ListItem', position: 2, name: 'Quality & Compliance', item: 'https://www.4coreexim.com/compliance' }
+              { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://4coreexim.com/' },
+              { '@type': 'ListItem', position: 2, name: 'Quality & Compliance', item: 'https://4coreexim.com/compliance' }
             ]
           }
         ]}

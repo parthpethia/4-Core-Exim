@@ -39,19 +39,19 @@ export default function ExportGuideDetail() {
     author: {
       '@type': 'Organization',
       name: '4Core Exim',
-      url: 'https://www.4coreexim.com'
+      url: 'https://4coreexim.com'
     },
     publisher: {
       '@type': 'Organization',
       name: '4Core Exim',
       logo: {
         '@type': 'ImageObject',
-        url: 'https://www.4coreexim.com/logo.png'
+        url: 'https://4coreexim.com/logo.png'
       }
     },
     mainEntityOfPage: {
       '@type': 'WebPage',
-      '@id': `https://www.4coreexim.com/guides/${guide.slug}`
+      '@id': `https://4coreexim.com/guides/${guide.slug}`
     }
   };
 
@@ -59,9 +59,9 @@ export default function ExportGuideDetail() {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.4coreexim.com/' },
-      { '@type': 'ListItem', position: 2, name: 'Export Guides', item: 'https://www.4coreexim.com/guides' },
-      { '@type': 'ListItem', position: 3, name: guide.title, item: `https://www.4coreexim.com/guides/${guide.slug}` }
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://4coreexim.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Export Guides', item: 'https://4coreexim.com/guides' },
+      { '@type': 'ListItem', position: 3, name: guide.title, item: `https://4coreexim.com/guides/${guide.slug}` }
     ]
   };
 

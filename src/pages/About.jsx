@@ -62,14 +62,14 @@ export default function About() {
             '@context': 'https://schema.org',
             '@type': 'AboutPage',
             name: 'About 4Core Exim',
-            url: 'https://www.4coreexim.com/about'
+            url: 'https://4coreexim.com/about'
           },
           {
             '@context': 'https://schema.org',
             '@type': 'BreadcrumbList',
             itemListElement: [
-              { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.4coreexim.com/' },
-              { '@type': 'ListItem', position: 2, name: 'About 4Core Exim', item: 'https://www.4coreexim.com/about' }
+              { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://4coreexim.com/' },
+              { '@type': 'ListItem', position: 2, name: 'About 4Core Exim', item: 'https://4coreexim.com/about' }
             ]
           }
         ]}

@@ -188,16 +188,16 @@ export default function Catalog() {
       '@type': 'CollectionPage',
       name: seoTitle,
       description: seoDesc,
-      url: `https://www.4coreexim.com${catalogPath}`
+      url: `https://4coreexim.com${catalogPath}`
     },
     {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.4coreexim.com/' },
-        { '@type': 'ListItem', position: 2, name: 'Export Catalog', item: 'https://www.4coreexim.com/catalog' },
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://4coreexim.com/' },
+        { '@type': 'ListItem', position: 2, name: 'Export Catalog', item: 'https://4coreexim.com/catalog' },
         ...(selectedCategory !== 'all'
-          ? [{ '@type': 'ListItem', position: 3, name: activeCategoryName, item: `https://www.4coreexim.com${catalogPath}` }]
+          ? [{ '@type': 'ListItem', position: 3, name: activeCategoryName, item: `https://4coreexim.com${catalogPath}` }]
           : [])
       ]
     }

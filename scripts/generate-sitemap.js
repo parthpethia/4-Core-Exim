@@ -5,7 +5,7 @@ import { EXPORT_GUIDES } from '../src/data/exportGuides.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
-const BASE_URL = 'https://www.4coreexim.com';
+const BASE_URL = 'https://4coreexim.com';
 
 function readJson(relPath) {
   const full = path.join(ROOT, relPath);

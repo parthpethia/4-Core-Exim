@@ -11,15 +11,15 @@ export default function ExportGuides() {
     name: 'Pharmaceutical Export & Sourcing Guides for International Buyers',
     description:
       'Practical B2B guides on importing wholesale generic and specialty medicines from India, export documentation (CoA, CoPP, CTD), logistics, and regional market requirements.',
-    url: 'https://www.4coreexim.com/guides'
+    url: 'https://4coreexim.com/guides'
   };
 
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.4coreexim.com/' },
-      { '@type': 'ListItem', position: 2, name: 'Export Guides', item: 'https://www.4coreexim.com/guides' }
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://4coreexim.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Export Guides', item: 'https://4coreexim.com/guides' }
     ]
   };
 

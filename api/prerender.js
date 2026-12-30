@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { EXPORT_GUIDES, getGuideBySlug } from '../src/data/exportGuides.js';
 
-const BASE_URL = 'https://www.4coreexim.com';
+const BASE_URL = 'https://4coreexim.com';
 const DEFAULT_IMAGE = `${BASE_URL}/og-image.jpg`;
 const DEFAULT_ROBOTS = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 

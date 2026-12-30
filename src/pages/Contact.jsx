@@ -89,14 +89,14 @@ Regards`;
             '@context': 'https://schema.org',
             '@type': 'ContactPage',
             name: 'Contact 4Core Exim Trade Desk',
-            url: 'https://www.4coreexim.com/contact'
+            url: 'https://4coreexim.com/contact'
           },
           {
             '@context': 'https://schema.org',
             '@type': 'BreadcrumbList',
             itemListElement: [
-              { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.4coreexim.com/' },
-              { '@type': 'ListItem', position: 2, name: 'Contact Trade Desk', item: 'https://www.4coreexim.com/contact' }
+              { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://4coreexim.com/' },
+              { '@type': 'ListItem', position: 2, name: 'Contact Trade Desk', item: 'https://4coreexim.com/contact' }
             ]
           }
         ]}

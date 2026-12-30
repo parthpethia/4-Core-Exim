@@ -126,7 +126,7 @@ export default function ProductDetail() {
       ? {
           offers: {
             '@type': 'Offer',
-            url: `https://www.4coreexim.com/product/${product.id}`,
+            url: `https://4coreexim.com/product/${product.id}`,
             priceCurrency: shownCurrency,
             price: Number(shownPrice),
             availability: 'https://schema.org/InStock',
@@ -143,10 +143,10 @@ export default function ProductDetail() {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.4coreexim.com/' },
-      { '@type': 'ListItem', position: 2, name: 'Export Catalog', item: 'https://www.4coreexim.com/catalog' },
-      { '@type': 'ListItem', position: 3, name: categoryName, item: `https://www.4coreexim.com/catalog/${product.category}` },
-      { '@type': 'ListItem', position: 4, name: product.name, item: `https://www.4coreexim.com/product/${product.id}` }
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://4coreexim.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Export Catalog', item: 'https://4coreexim.com/catalog' },
+      { '@type': 'ListItem', position: 3, name: categoryName, item: `https://4coreexim.com/catalog/${product.category}` },
+      { '@type': 'ListItem', position: 4, name: product.name, item: `https://4coreexim.com/product/${product.id}` }
     ]
   };
 
