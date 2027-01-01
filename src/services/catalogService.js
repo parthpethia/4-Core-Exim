@@ -2,7 +2,6 @@ import { supabase, isSupabaseConfigured } from './supabaseClient';
 import companyDataFallback from '../data/company.json';
 import categoriesDataFallback from '../data/categories.json';
 import {
-  convertPrice,
   getMarketCategoryBoost,
   normalizeCurrencyCode
 } from '../utils/marketLocation';
@@ -11,8 +10,7 @@ import {
   rememberSeenProductIds,
 } from '../utils/countryInterestRank';
 import { cacheGetOrSet } from '../utils/queryCache';
-import { getFxRateMap } from './fxService';
-import { FX_FALLBACK, MARKET_CURRENCY } from './fxService';
+import { MARKET_CURRENCY } from './fxService';
 
 // Lazy-load the large static fallback JSON only when Supabase is unavailable
 let _fallbackProductsPromise = null;
@@ -43,7 +41,8 @@ function productRowToFrontend(row) {
     brand: row.brand,
     manufacturer: row.manufacturer,
     marketer: row.marketer,
-    price: row.price != null ? String(row.price) : null,
+    // Public catalog intentionally redacts all prices (provided via WhatsApp quotation only)
+    price: null,
     currency,
     strength: row.strength,
     packagingSize: row.packaging_size,
@@ -66,8 +65,8 @@ function productRowToFrontend(row) {
     isFeatured: !!row.is_featured,
     preferredCurrency: row.preferred_currency || null,
     displayCurrency,
-    priceInUsd: row.price_in_usd != null ? Number(row.price_in_usd) : null,
-    priceInDisplay: row.price_in_display != null ? Number(row.price_in_display) : null,
+    priceInUsd: null,
+    priceInDisplay: null,
     searchRank: row.search_rank != null ? Number(row.search_rank) : 0,
     interestScore: row.interest_score != null ? Number(row.interest_score) : undefined,
     totalCount: row.total_count != null ? Number(row.total_count) : undefined,
@@ -115,28 +114,27 @@ async function mapCategoriesFallback(marketCountry) {
     });
 }
 
-function enrichFallbackProduct(product, marketCountry, fxMap) {
+function enrichFallbackProduct(product, marketCountry) {
   const currency = normalizeCurrencyCode(product.currency);
   const displayCurrency = MARKET_CURRENCY[marketCountry] || 'USD';
   const boostCats = getMarketCategoryBoost(marketCountry);
   const catBoost = boostCats.includes(product.category)
     ? (boostCats.length - boostCats.indexOf(product.category)) * 20
     : 0;
-  const priceInDisplay = convertPrice(product.price, currency, displayCurrency, fxMap);
-  const priceInUsd = convertPrice(product.price, currency, 'USD', fxMap);
   const thumbnailUrl = Array.isArray(product.images) && product.images[0]
     ? product.images[0]
     : null;
   return {
     ...product,
+    price: null,
     currency,
     originCountryCode: product.countryOfOrigin === 'Germany' ? 'DE'
       : product.countryOfOrigin === 'Denmark' ? 'DK' : 'IN',
     marketPriority: catBoost,
     isFeatured: catBoost >= 40,
     displayCurrency,
-    priceInUsd,
-    priceInDisplay,
+    priceInUsd: null,
+    priceInDisplay: null,
     searchRank: 0,
     thumbnailUrl,
     imageCount: Array.isArray(product.images) ? product.images.length : 0,
@@ -146,10 +144,9 @@ function enrichFallbackProduct(product, marketCountry, fxMap) {
 
 async function filterProductsFallback(filters = {}) {
   const productsDataFallback = await loadProductsFallback();
-  const fxMap = FX_FALLBACK;
   const marketCountry = filters.marketCountry || null;
   let filtered = productsDataFallback.map(p =>
-    enrichFallbackProduct(p, marketCountry, fxMap)
+    enrichFallbackProduct(p, marketCountry)
   );
 
   if (filters.category && filters.category !== 'all') {
@@ -193,10 +190,13 @@ async function filterProductsFallback(filters = {}) {
 }
 
 // Prefer denormalized thumbs when migration 003 is applied; images kept as fallback
+// Price is intentionally excluded from public catalog queries.
 const LIST_SELECT =
-  'id, category_id, name, brand, manufacturer, price, currency, strength, packaging_size, packaging_type, salt_composition, country_of_origin, origin_country_code, minimum_order_quantity, treatment, thumbnail_url, image_count';
+  'id, category_id, name, brand, manufacturer, currency, strength, packaging_size, packaging_type, salt_composition, country_of_origin, origin_country_code, minimum_order_quantity, treatment, thumbnail_url, image_count';
 const LIST_SELECT_LEGACY =
-  'id, category_id, name, brand, manufacturer, price, currency, strength, packaging_size, packaging_type, salt_composition, country_of_origin, origin_country_code, minimum_order_quantity, treatment, images';
+  'id, category_id, name, brand, manufacturer, currency, strength, packaging_size, packaging_type, salt_composition, country_of_origin, origin_country_code, minimum_order_quantity, treatment, images';
+const DETAIL_SELECT =
+  'id, category_id, name, brand, manufacturer, marketer, currency, strength, packaging_size, packaging_type, salt_composition, country_of_origin, origin_country_code, minimum_order_quantity, storage, treatment, description, images, thumbnail_url, image_count, specifications, is_active';
 
 // ===========================================================================
 // PUBLIC READ FUNCTIONS
@@ -347,7 +347,7 @@ export const getProducts = async (filters = {}) => {
       const runListQuery = async (columns) => {
         let query = supabase
           .from('products')
-          .select(lean ? columns : '*')
+          .select(lean ? columns : DETAIL_SELECT)
           .eq('is_active', true);
 
         if (filters.category && filters.category !== 'all') {
@@ -380,12 +380,12 @@ export const getProducts = async (filters = {}) => {
       if (error) throw error;
 
       const displayCurrency = MARKET_CURRENCY[filters.marketCountry] || 'USD';
-      const fxMap = await getFxRateMap().catch(() => FX_FALLBACK);
       let rows = (data || []).map(row => {
         const mapped = productRowToFrontend(row);
         mapped.displayCurrency = displayCurrency;
-        mapped.priceInDisplay = convertPrice(mapped.price, mapped.currency, displayCurrency, fxMap);
-        mapped.priceInUsd = convertPrice(mapped.price, mapped.currency, 'USD', fxMap);
+        mapped.price = null;
+        mapped.priceInDisplay = null;
+        mapped.priceInUsd = null;
         mapped.isLite = lean;
         return mapped;
       });
@@ -478,7 +478,7 @@ export const getProductById = async (id, options = {}) => {
   if (!isSupabaseConfigured) {
     const productsDataFallback = await loadProductsFallback();
     const product = productsDataFallback.find(p => p.id === id);
-    return product ? enrichFallbackProduct(product, options.marketCountry || null, FX_FALLBACK) : null;
+    return product ? enrichFallbackProduct(product, options.marketCountry || null) : null;
   }
 
   try {
@@ -495,7 +495,7 @@ export const getProductById = async (id, options = {}) => {
   try {
     const { data, error } = await supabase
       .from('products')
-      .select('*')
+      .select(DETAIL_SELECT)
       .eq('id', id)
       .single();
 
@@ -505,6 +505,6 @@ export const getProductById = async (id, options = {}) => {
     console.warn('[4Core Exim] Failed to fetch product by ID:', err.message);
     const productsDataFallback = await loadProductsFallback();
     const product = productsDataFallback.find(p => p.id === id);
-    return product ? enrichFallbackProduct(product, options.marketCountry || null, FX_FALLBACK) : null;
+    return product ? enrichFallbackProduct(product, options.marketCountry || null) : null;
   }
 };

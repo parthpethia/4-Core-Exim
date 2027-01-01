@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import InterestedButton from './InterestedButton';
 import CoaModal from './CoaModal';
 import OptimizedImage from './OptimizedImage';
+import MaskedPriceQuote from './MaskedPriceQuote';
 import { submitInquiry, getProductById } from '../services/productService';
 import { resolveProductThumbnail } from '../utils/imageUrl';
 import { dialToMarket, DIAL_TO_ISO } from '../utils/countryInterestRank';
@@ -23,7 +24,7 @@ function dialForMarket(code) {
  * ProductCard component for B2B Catalog.
  * Starts from a lean list payload, then hydrates full detail when scrolled into view.
  */
-export default function ProductCard({ product: initialProduct, categoryName, companyEmail, marketCountry }) {
+export default function ProductCard({ product: initialProduct, categoryName, companyEmail, companyWhatsapp, marketCountry }) {
   const [product, setProduct] = useState(initialProduct);
   const cardRef = useRef(null);
   const hydratedRef = useRef(false);
@@ -50,10 +51,6 @@ export default function ProductCard({ product: initialProduct, categoryName, com
 
   const {
     name,
-    price,
-    currency,
-    displayCurrency,
-    priceInDisplay,
     isFeatured,
     brand,
     manufacturer,
@@ -69,9 +66,6 @@ export default function ProductCard({ product: initialProduct, categoryName, com
     images,
     specifications = {}
   } = product;
-
-  const shownCurrency = displayCurrency || currency;
-  const shownPrice = priceInDisplay != null ? priceInDisplay : price;
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const gallery = (images && images.length)
@@ -228,20 +222,16 @@ export default function ProductCard({ product: initialProduct, categoryName, com
         {/* Right Column: Specs Sheet & Price Details */}
         <div className="flex-grow w-full space-y-4">
           
-          {/* Price Block */}
-          <div className="flex items-baseline justify-between gap-4 border-b border-brand-gray-200 pb-3">
-            <div className="flex items-baseline gap-2">
-              <span className="text-xl font-bold text-brand-green-700 font-mono">
-                {shownCurrency} {shownPrice}
-              </span>
-              <span className="text-xs text-brand-gray-500 font-medium">/ Indicative Export Unit</span>
-              {displayCurrency && currency && displayCurrency !== currency && price != null && (
-                <span className="text-[10px] text-brand-gray-400 font-mono">
-                  ({currency} {price})
-                </span>
-              )}
-            </div>
-            <span className="text-xs text-emerald-700 font-bold flex items-center gap-1">
+          {/* Masked Price Block — real price never shown publicly */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-brand-gray-200 pb-3">
+            <MaskedPriceQuote
+              product={product}
+              categoryName={categoryName}
+              companyWhatsapp={companyWhatsapp}
+              variant="card"
+              location="product_card_price"
+            />
+            <span className="text-xs text-emerald-700 font-bold flex items-center gap-1 shrink-0">
               <FiShield className="text-xs" /> Export Grade Batch
             </span>
           </div>

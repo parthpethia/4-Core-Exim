@@ -12,6 +12,8 @@ import {
 import { FaWhatsapp } from 'react-icons/fa';
 import PageSEO from '../components/PageSEO';
 import OptimizedImage from '../components/OptimizedImage';
+import MaskedPriceQuote from '../components/MaskedPriceQuote';
+import { buildWhatsAppQuoteUrl } from '../utils/whatsapp';
 import { getProductById, getCategories, getCompanyInfo } from '../services/productService';
 import { detectMarketCountry } from '../utils/marketLocation';
 import { resolveProductThumbnail } from '../utils/imageUrl';
@@ -84,18 +86,20 @@ export default function ProductDetail() {
   const gallery = product.images?.length
     ? product.images
     : [resolveProductThumbnail(product)];
-  const shownCurrency = product.displayCurrency || product.currency || 'USD';
-  const shownPrice = product.priceInDisplay != null ? product.priceInDisplay : product.price;
 
   let pharmacopeia = 'IP';
   if (product.name.includes('USP') || product.saltComposition?.includes('USP')) pharmacopeia = 'USP';
   else if (product.name.includes('BP') || product.saltComposition?.includes('BP')) pharmacopeia = 'BP';
   else if (product.name.includes('EP') || product.saltComposition?.includes('EP')) pharmacopeia = 'EP';
 
-  const whatsappNumber = (company?.whatsapp || '+919146065002').replace(/[^0-9]/g, '');
-  const waText = encodeURIComponent(
-    `Hello 4Core Exim Trade Desk,\n\nI would like an export quote & CoA for:\nProduct: ${product.name}\nBrand: ${product.brand || 'Standard'}\nStrength: ${product.strength || 'N/A'}\nPacking: ${product.packagingSize || 'N/A'}\n\nPlease share FOB Mumbai / CIF pricing and MOQ.`
-  );
+  const waHref = buildWhatsAppQuoteUrl({
+    companyWhatsapp: company?.whatsapp,
+    productName: product.name,
+    brand: product.brand || 'Standard',
+    categoryName,
+    strength: product.strength,
+    packagingSize: product.packagingSize,
+  });
   const mailSubject = encodeURIComponent(`B2B Export Inquiry - ${product.name}`);
   const mailBody = encodeURIComponent(
     `Hello 4Core Exim Trade Desk,\n\nPlease share FOB Mumbai / CIF wholesale pricing, MOQ, and batch CoA for:\n\nProduct: ${product.name}\nSalt Composition: ${product.saltComposition || 'N/A'}\nCategory: ${categoryName}\n\nRegards`
@@ -121,22 +125,7 @@ export default function ProductDetail() {
       ? { '@type': 'Organization', name: product.manufacturer }
       : undefined,
     category: categoryName,
-    countryOfOrigin: product.countryOfOrigin || 'India',
-    ...(shownPrice != null && Number(shownPrice) > 0
-      ? {
-          offers: {
-            '@type': 'Offer',
-            url: `https://4coreexim.com/product/${product.id}`,
-            priceCurrency: shownCurrency,
-            price: Number(shownPrice),
-            availability: 'https://schema.org/InStock',
-            seller: {
-              '@type': 'Organization',
-              name: '4Core Exim'
-            }
-          }
-        }
-      : {})
+    countryOfOrigin: product.countryOfOrigin || 'India'
   };
 
   const breadcrumbSchema = {
@@ -243,14 +232,13 @@ export default function ProductDetail() {
                   </p>
                 )}
 
-                {shownPrice != null && (
-                  <div className="flex items-baseline gap-2 pt-1">
-                    <span className="text-2xl font-extrabold text-brand-green-700 font-mono">
-                      {shownCurrency} {shownPrice}
-                    </span>
-                    <span className="text-xs text-brand-gray-500">/ unit (FOB India reference)</span>
-                  </div>
-                )}
+                <MaskedPriceQuote
+                  product={product}
+                  categoryName={categoryName}
+                  companyWhatsapp={company?.whatsapp}
+                  variant="detail"
+                  location="product_detail_price"
+                />
 
                 {/* Key Export Attributes */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2 text-xs">
@@ -298,7 +286,7 @@ export default function ProductDetail() {
 
                 <div className="flex flex-col sm:flex-row gap-3">
                   <a
-                    href={`https://wa.me/${whatsappNumber}?text=${waText}`}
+                    href={waHref}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => trackConversion('whatsapp_click', { location: 'product_detail', product_id: product.id })}

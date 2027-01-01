@@ -287,6 +287,7 @@ Regards`;
                         product={product}
                         categoryName={cat.name}
                         companyEmail={company?.email || 'exports@4coreexim.com'}
+                        companyWhatsapp={company?.whatsapp}
                       />
                     ))}
                   </div>

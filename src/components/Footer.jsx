@@ -165,7 +165,7 @@ export default function Footer() {
         <div className="border-t border-brand-gray-800 pt-6 text-[11px] text-brand-gray-500 flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-left">
           
           <div className="max-w-3xl leading-relaxed">
-            <strong className="text-brand-gray-400">Statutory Pharmaceutical Notice:</strong> 4Core Exim operates exclusively as an international B2B wholesale pharmaceutical exporter. All product details and pricing indications are for registered wholesale distributors, hospital tenders, and licensed importers. We do not retail, dispense, or fulfill individual patient prescriptions.
+            <strong className="text-brand-gray-400">Statutory Pharmaceutical Notice:</strong> 4Core Exim operates exclusively as an international B2B wholesale pharmaceutical exporter. All product details are for registered wholesale distributors, hospital tenders, and licensed importers. Product prices are not published online and are provided personally on WhatsApp or via formal RFQ. We do not retail, dispense, or fulfill individual patient prescriptions.
           </div>
 
           <div className="shrink-0 text-xs text-brand-gray-400">

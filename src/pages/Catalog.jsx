@@ -219,8 +219,8 @@ export default function Catalog() {
           <span className="text-xs font-bold uppercase tracking-wider text-brand-green-600">Export Index</span>
           <h1 className="text-2xl sm:text-3xl font-bold text-brand-gray-900 mt-0.5">Pharmaceutical Export Catalog &amp; RFQ</h1>
           <p className="text-xs text-brand-gray-600 mt-1">
-            Browse our wholesale pharmaceutical export catalog sourced from licensed Indian manufacturers. Catalog order and pricing adapt to your destination market
-            {activeMarket ? ` (${activeMarket.name})` : ''}. Search by salt composition, brand, strength, or pharmacopeial standard.
+            Browse our wholesale pharmaceutical export catalog sourced from licensed Indian manufacturers. Catalog order adapts to your destination market
+            {activeMarket ? ` (${activeMarket.name})` : ''}. Prices are hidden publicly — connect with us on WhatsApp for confidential quotations. Search by salt composition, brand, strength, or pharmacopeial standard.
           </p>
         </div>
 
@@ -295,6 +295,7 @@ export default function Catalog() {
                       product={product}
                       categoryName={productCategory ? productCategory.name : 'Formulations'}
                       companyEmail={company ? company.email : 'exports@4coreexim.com'}
+                      companyWhatsapp={company?.whatsapp}
                       marketCountry={marketCountry}
                     />
                   );

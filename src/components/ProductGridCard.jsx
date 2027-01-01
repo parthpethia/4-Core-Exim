@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom';
 import { FiMail } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
 import OptimizedImage from './OptimizedImage';
+import MaskedPriceQuote from './MaskedPriceQuote';
+import { buildWhatsAppQuoteUrl } from '../utils/whatsapp';
 import { resolveProductThumbnail } from '../utils/imageUrl';
 import { trackConversion } from '../utils/analytics';
 
@@ -11,10 +13,6 @@ import { trackConversion } from '../utils/analytics';
 export default function ProductGridCard({ product, categoryName, companyEmail, companyWhatsapp }) {
   const {
     name,
-    price,
-    currency,
-    displayCurrency,
-    priceInDisplay,
     brand,
     strength,
     packagingSize,
@@ -23,22 +21,24 @@ export default function ProductGridCard({ product, categoryName, companyEmail, c
   } = product;
 
   const productImage = resolveProductThumbnail(product);
-  const shownCurrency = displayCurrency || currency;
-  const shownPrice = priceInDisplay != null ? priceInDisplay : price;
 
   let pharmacopeia = 'IP';
   if (name.includes('USP') || (saltComposition && saltComposition.includes('USP'))) pharmacopeia = 'USP';
   else if (name.includes('BP') || (saltComposition && saltComposition.includes('BP'))) pharmacopeia = 'BP';
 
-  const whatsappNumber = (companyWhatsapp || '+919146065002').replace(/[^0-9]/g, '');
-  const waBody = encodeURIComponent(
-    `Hello 4Core Exim Trade Desk,\n\nI would like an export quote and MOQ for:\n\nProduct: ${name}\nBrand: ${brand || 'Standard Formulation'}\nCategory: ${categoryName}\nPacking: ${packagingSize || 'N/A'}\n\nPlease share FOB Mumbai / CIF pricing and batch CoA availability.`
-  );
+  const waHref = buildWhatsAppQuoteUrl({
+    companyWhatsapp,
+    productName: name,
+    brand: brand || 'Standard Formulation',
+    categoryName,
+    strength,
+    packagingSize,
+  });
 
   const handleWhatsApp = (e) => {
     e.preventDefault();
     trackConversion('whatsapp_click', { location: 'product_grid_card', product_id: product.id, product_name: name });
-    window.open(`https://wa.me/${whatsappNumber}?text=${waBody}`, '_blank', 'noopener,noreferrer');
+    window.open(waHref, '_blank', 'noopener,noreferrer');
   };
 
   const handleInquiry = (e) => {
@@ -94,14 +94,13 @@ Regards`;
             </h3>
           </Link>
 
-          <div className="mt-2 mb-2">
-            <div className="flex items-baseline gap-1">
-              <span className="text-sm font-bold text-brand-green-700 font-mono">
-                {shownCurrency} {shownPrice}
-              </span>
-              <span className="text-[10px] text-brand-gray-500">/ unit</span>
-            </div>
-          </div>
+          <MaskedPriceQuote
+            product={product}
+            categoryName={categoryName}
+            companyWhatsapp={companyWhatsapp}
+            variant="grid"
+            location="product_grid_card_price"
+          />
 
           {saltComposition && (
             <p className="text-[10px] text-brand-gray-500 line-clamp-1 mb-2" title={saltComposition}>

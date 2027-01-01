@@ -39,7 +39,7 @@ async function fetchProduct(id) {
   if (sb) {
     try {
       const res = await fetch(
-        `${sb.url}/rest/v1/products?id=eq.${encodeURIComponent(id)}&is_active=eq.true&select=*&limit=1`,
+        `${sb.url}/rest/v1/products?id=eq.${encodeURIComponent(id)}&is_active=eq.true&select=id,category_id,name,brand,manufacturer,strength,packaging_size,packaging_type,salt_composition,country_of_origin,minimum_order_quantity,storage,treatment,description,images,thumbnail_url&limit=1`,
         { headers: sb.headers }
       );
       if (res.ok) {
@@ -52,8 +52,6 @@ async function fetchProduct(id) {
             name: r.name,
             brand: r.brand,
             manufacturer: r.manufacturer,
-            price: r.price,
-            currency: r.currency || 'USD',
             strength: r.strength,
             packagingSize: r.packaging_size,
             packagingType: r.packaging_type,
@@ -72,7 +70,10 @@ async function fetchProduct(id) {
     }
   }
   const products = readJson('src/data/products.json');
-  return products.find((p) => p.id === id && p.isActive !== false) || null;
+  const found = products.find((p) => p.id === id && p.isActive !== false) || null;
+  if (!found) return null;
+  const { price: _redactedPrice, ...safeProduct } = found;
+  return safeProduct;
 }
 
 async function fetchCategoriesAndProducts(categoryId = null) {
